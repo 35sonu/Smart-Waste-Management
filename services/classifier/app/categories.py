@@ -30,7 +30,6 @@ IMAGENET_LABELS_BY_CATEGORY: dict[str, list[str]] = {
         "packet",
         "syringe",
         "Band_Aid",
-        "toothbrush",
     ],
     "paper": [
         "envelope",

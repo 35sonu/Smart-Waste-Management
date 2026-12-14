@@ -225,7 +225,9 @@ def main() -> None:
         monitor="val_accuracy", patience=3, restore_best_weights=True
     )
 
-    model.compile(tf.keras.optimizers.Adam(1e-3), "sparse_categorical_crossentropy", ["accuracy"])
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(1e-3), loss="sparse_categorical_crossentropy", metrics=["accuracy"]
+    )
     h1 = model.fit(
         train_ds,
         validation_data=val_ds,
@@ -237,7 +239,9 @@ def main() -> None:
     base.trainable = True
     for layer in base.layers[: args.fine_tune_at]:
         layer.trainable = False
-    model.compile(tf.keras.optimizers.Adam(1e-5), "sparse_categorical_crossentropy", ["accuracy"])
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(1e-5), loss="sparse_categorical_crossentropy", metrics=["accuracy"]
+    )
     h2 = model.fit(
         train_ds,
         validation_data=val_ds,
