@@ -12,6 +12,8 @@ services:
       POSTGRES_USER: wastewise
       POSTGRES_PASSWORD: wastewise
       POSTGRES_DB: wastewise
+    ports:
+      - "127.0.0.1:55432:5432"   # local tools and gateway tests only (not exposed to the network)
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

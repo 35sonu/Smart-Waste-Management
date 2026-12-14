@@ -92,6 +92,8 @@ export const users = pgTable(
     streakDays: integer("streak_days").notNull().default(0),
     lastActiveDate: date("last_active_date"),
     isActive: boolean("is_active").notNull().default(true),
+    /** Bumped on password change / deactivation; tokens carrying an older version are rejected. */
+    tokenVersion: integer("token_version").notNull().default(0),
     isSeed: isSeed(),
     createdAt: createdAt(),
   },
