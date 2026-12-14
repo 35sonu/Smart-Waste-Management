@@ -288,7 +288,10 @@ export const rewardRules = pgTable("reward_rules", {
   createdAt: createdAt(),
 });
 
-/** Append-only. Balance = sum(delta). Unique idempotency_key makes every reward event exactly-once. */
+/**
+ * Append-only. Balance = sum(delta). idempotency_key = "<trigger>:<sourceId>:<userId>" and is unique,
+ * so every reward event is applied exactly once even if the triggering request is retried.
+ */
 export const pointsLedger = pgTable(
   "points_ledger",
   {
