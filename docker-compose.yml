@@ -47,6 +47,9 @@ services:
       CLASSIFIER_URL: http://classifier:8001
       ROUTE_OPTIMIZER_URL: http://route-optimizer:8002
       CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      STORAGE_DRIVER: local
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,3 +70,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

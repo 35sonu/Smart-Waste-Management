@@ -37,8 +37,8 @@ export default function Home() {
         </p>
         <div className="mt-8 flex gap-3">
           {user ? (
-            <Link to="/profile">
-              <Button variant="secondary">Go to your account</Button>
+            <Link to="/sort">
+              <Button variant="secondary">Scan an item</Button>
             </Link>
           ) : (
             <>

@@ -30,11 +30,12 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const headers: Record<string, string> = {};
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = init.body instanceof FormData; // the browser sets the multipart boundary itself
+  if (init.body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
     headers,
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    body: init.body === undefined ? undefined : isForm ? (init.body as FormData) : JSON.stringify(init.body),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -62,3 +63,7 @@ export function fieldErrors(err: unknown): Record<string, string> {
   }
   return out;
 }
+
+/** Image links from the gateway may be relative ("/api/files/..."); make them absolute for <img>. */
+export const assetUrl = (url: string | null | undefined) =>
+  !url ? undefined : url.startsWith("/") ? `${API_URL}${url}` : url;
