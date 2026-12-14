@@ -8,19 +8,17 @@ afterEach(() => vi.unstubAllGlobals());
 it("shows each service's health from the gateway", async () => {
   vi.stubGlobal(
     "fetch",
-    vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            status: "ok",
-            db: "ok",
-            classifier: { status: "ok" },
-            routeOptimizer: { status: "unreachable" },
-          }),
-          { status: 200 },
-        ),
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: "ok",
+          db: "ok",
+          classifier: { status: "ok" },
+          routeOptimizer: { status: "unreachable" },
+        }),
+        { status: 200 },
       ),
+    ),
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
