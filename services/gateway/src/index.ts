@@ -1,0 +1,29 @@
+import { pino } from "pino";
+import { createApp } from "./app.js";
+import { loadConfig } from "./config.js";
+import { createDb } from "./db/client.js";
+import { runMigrations } from "./db/migrate.js";
+
+async function main() {
+  const config = loadConfig(); // throws (and exits) without a valid JWT_SECRET / DATABASE_URL
+  const logger = pino({ level: config.LOG_LEVEL, transport: config.NODE_ENV === "development" ? { target: "pino-pretty" } : undefined });
+  const { db, pool } = createDb(config.DATABASE_URL, config.DATABASE_SSL);
+  if (config.MIGRATE_ON_START) {
+    await runMigrations(db);
+    logger.info("database migrations applied");
+  }
+  const app = createApp({ config, db, logger });
+  const server = app.listen(config.PORT, () => logger.info(`gateway listening on :${config.PORT}`));
+
+  const shutdown = () => {
+    logger.info("shutting down");
+    server.close(() => pool.end().then(() => process.exit(0)));
+  };
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

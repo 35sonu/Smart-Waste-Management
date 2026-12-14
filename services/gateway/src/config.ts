@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+/**
+ * All configuration comes from environment variables and is validated once at startup.
+ * There are deliberately NO fallbacks for secrets: a missing or weak JWT_SECRET stops the process.
+ */
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().positive().default(4000),
+  DATABASE_URL: z.string().url("DATABASE_URL must be a postgres:// connection string"),
+  DATABASE_SSL: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters (generate one, never reuse the old leaked secret)"),
+  JWT_EXPIRES_IN: z.string().default("7d"),
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:5173,http://localhost:8080")
+    .transform((s) => s.split(",").map((o) => o.trim()).filter(Boolean)),
+  CLASSIFIER_URL: z.string().url().default("http://localhost:8001"),
+  ROUTE_OPTIMIZER_URL: z.string().url().default("http://localhost:8002"),
+  DOWNSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  MIGRATE_ON_START: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  EMAIL_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+});
+
+export type Config = z.infer<typeof schema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    const problems = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
+    throw new Error(`Invalid configuration, refusing to start:\n${problems}`);
+  }
+  if (/fallback|change-?me|secret$/i.test(parsed.data.JWT_SECRET)) {
+    throw new Error("JWT_SECRET looks like a placeholder. Generate a random one.");
+  }
+  return parsed.data;
+}
