@@ -1,0 +1,4 @@
+# Training / export only (Colab has TensorFlow preinstalled; this is for local or Docker use).
+tensorflow-cpu==2.20.*
+pillow==11.*
+numpy==2.*
