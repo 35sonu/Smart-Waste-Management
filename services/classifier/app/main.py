@@ -2,6 +2,7 @@
 
 Phase 2 skeleton: health and model-info endpoints. Phase 4 adds the MobileNetV2 model and POST /predict.
 """
+
 from fastapi import FastAPI
 
 CATEGORIES = ["plastic", "paper", "glass", "metal", "organic", "other"]
