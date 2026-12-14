@@ -1,0 +1,44 @@
+import { Route, Routes } from "react-router";
+import Layout from "./components/Layout";
+import { RequireAuth } from "./components/RequireAuth";
+import AdminUsers from "./pages/AdminUsers";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import { MessagePage } from "./pages/Message";
+import Profile from "./pages/Profile";
+import Register from "./pages/Register";
+import Status from "./pages/Status";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        <Route path="status" element={<Status />} />
+        <Route
+          path="profile"
+          element={
+            <RequireAuth>
+              <Profile />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="admin/users"
+          element={
+            <RequireAuth roles={["admin"]}>
+              <AdminUsers />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="forbidden"
+          element={<MessagePage title="No access" text="Your account doesn't have access to that page." />}
+        />
+        <Route path="*" element={<MessagePage title="Page not found" text="That page doesn't exist." />} />
+      </Route>
+    </Routes>
+  );
+}

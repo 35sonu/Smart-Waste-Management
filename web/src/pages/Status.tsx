@@ -30,14 +30,14 @@ export default function Status() {
   });
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-16">
+    <div className="mx-auto max-w-xl">
       <div className="mb-8 flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-xl bg-eco-600 text-white">
           <Leaf className="h-6 w-6" />
         </span>
         <div>
           <h1 className="text-2xl font-bold">WasteWise</h1>
-          <p className="text-sm text-slate-500">Rebuild in progress: system status</p>
+          <p className="text-sm text-slate-500">System status</p>
         </div>
       </div>
       {isLoading && <p className="text-slate-500">Checking services…</p>}
@@ -50,6 +50,6 @@ export default function Status() {
           <Row name="Route optimizer service" status={data.routeOptimizer.status} />
         </ul>
       )}
-    </main>
+    </div>
   );
 }

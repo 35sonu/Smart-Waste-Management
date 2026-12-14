@@ -15,6 +15,7 @@ jobs:
         options: --health-cmd "pg_isready -U wastewise" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgres://wastewise:wastewise@localhost:5432/wastewise
+      TEST_DATABASE_URL: postgres://wastewise:wastewise@localhost:5432/wastewise_test
       JWT_SECRET: ci-only-${{ github.run_id }}-0123456789abcdefghijklmnop
     steps:
       - uses: actions/checkout@v4
