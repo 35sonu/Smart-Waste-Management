@@ -29,6 +29,14 @@ const schema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  /** Local day boundary for daily caps and streaks. */
+  APP_TIMEZONE: z.string().default("Asia/Kolkata"),
+  /** Where scan images are stored: "local" (a folder / Docker volume) or "supabase" (Supabase Storage). */
+  STORAGE_DRIVER: z.enum(["local", "supabase"]).default("local"),
+  UPLOAD_DIR: z.string().default("uploads"),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_BUCKET: z.string().default("scans"),
   /** Max login/register attempts per IP per 15 minutes. */
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
@@ -36,8 +44,14 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema>;
 
+const refined = schema.superRefine((c, ctx) => {
+  if (c.STORAGE_DRIVER === "supabase" && (!c.SUPABASE_URL || !c.SUPABASE_SERVICE_ROLE_KEY)) {
+    ctx.addIssue({ code: "custom", path: ["SUPABASE_URL"], message: "STORAGE_DRIVER=supabase needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY" });
+  }
+});
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = schema.safeParse(env);
+  const parsed = refined.safeParse(env);
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid configuration, refusing to start:\n${problems}`);

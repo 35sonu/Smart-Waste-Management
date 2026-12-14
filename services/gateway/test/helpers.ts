@@ -1,12 +1,13 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import pg from "pg";
 import { pino } from "pino";
 import request from "supertest";
-import { createApp } from "../src/app.js";
+import { createApp, type AppDeps } from "../src/app.js";
 import { loadConfig } from "../src/config.js";
 import { createDb, type Db } from "../src/db/client.js";
 import { runMigrations } from "../src/db/migrate.js";
-import { areas, levels, users } from "../src/db/schema.js";
+import { ensureReferenceData } from "../src/db/reference.js";
+import { areas, users } from "../src/db/schema.js";
 import { hashPassword } from "../src/lib/auth.js";
 
 /** Separate database so tests never touch development data. */
@@ -24,7 +25,7 @@ async function ensureDatabase(url: string) {
   await client.end();
 }
 
-export async function setupTestApp(overrides: Record<string, string> = {}) {
+export async function setupTestApp(overrides: Record<string, string> = {}, services: Pick<AppDeps, "storage" | "classifier"> = {}) {
   await ensureDatabase(TEST_DATABASE_URL);
   const config = loadConfig({
     NODE_ENV: "test",
@@ -37,18 +38,15 @@ export async function setupTestApp(overrides: Record<string, string> = {}) {
   });
   const { db, pool } = createDb(config.DATABASE_URL, false);
   await runMigrations(db);
-  const app = createApp({ config, db, logger: pino({ level: "silent" }) });
+  const app = createApp({ config, db, logger: pino({ level: "silent" }), ...services });
   return { app, db, pool, config };
 }
 
 export async function resetDb(db: Db) {
   const { rows } = await db.execute<{ tablename: string }>(sql`select tablename from pg_tables where schemaname = 'public'`);
   await db.execute(sql.raw(`truncate ${rows.map((r) => `"${r.tablename}"`).join(", ")} restart identity cascade`));
-  await db.insert(levels).values([
-    { name: "Seedling", minPoints: 0 },
-    { name: "Eco-Warrior", minPoints: 250 },
-  ]);
-  const [area] = await db.insert(areas).values({ name: "Central", city: "New Delhi", centerLat: 28.63, centerLng: 77.21 }).returning();
+  await ensureReferenceData(db); // the same levels, rules, settings and areas production gets
+  const [area] = await db.select().from(areas).where(eq(areas.name, "Central"));
   return { area };
 }
 

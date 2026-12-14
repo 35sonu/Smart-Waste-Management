@@ -12,8 +12,9 @@ import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { createDb, type Db } from "../db/client.js";
 import { runMigrations } from "../db/migrate.js";
+import { ensureReferenceData } from "../db/reference.js";
 import * as t from "../db/schema.js";
-import { AREAS, BADGES, CATALOG, CITY, DEPOTS, FIRST_NAMES, HUBS, LAST_NAMES, LEVELS, PROJECTS, REWARD_RULES, SETTINGS, STREETS } from "./data.js";
+import { CATALOG, DEPOTS, FIRST_NAMES, HUBS, LAST_NAMES, PROJECTS, STREETS } from "./data.js";
 
 type Category = (typeof t.wasteCategory.enumValues)[number];
 type Trigger = (typeof t.rewardTrigger.enumValues)[number];
@@ -71,13 +72,13 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
   const passwordHash = await bcrypt.hash(opts.password, 10);
 
   /* --- reference data --- */
-  await db.insert(t.settings).values(SETTINGS);
-  const areas = await db.insert(t.areas).values(AREAS.map((a) => ({ ...a, city: CITY }))).returning();
+  await ensureReferenceData(db);
+  const areas = await db.select().from(t.areas);
   const areaByName = Object.fromEntries(areas.map((a) => [a.name, a]));
-  const levels = await db.insert(t.levels).values(LEVELS).returning();
+  const levels = await db.select().from(t.levels);
   const levelFor = (pts: number) => [...levels].sort((a, b) => b.minPoints - a.minPoints).find((l) => pts >= l.minPoints)!;
-  const badges = await db.insert(t.badges).values(BADGES).returning();
-  const rules = await db.insert(t.rewardRules).values(REWARD_RULES.map((r) => ({ ...r, trigger: r.trigger as Trigger }))).returning();
+  const badges = await db.select().from(t.badges);
+  const rules = await db.select().from(t.rewardRules);
   const rule = Object.fromEntries(rules.map((r) => [r.trigger, r])) as Record<Trigger, (typeof rules)[number]>;
 
   const hubs = await db

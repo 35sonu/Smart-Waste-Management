@@ -3,6 +3,7 @@ import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createDb } from "./db/client.js";
 import { runMigrations } from "./db/migrate.js";
+import { ensureReferenceData } from "./db/reference.js";
 
 async function main() {
   const config = loadConfig(); // throws (and exits) without a valid JWT_SECRET / DATABASE_URL
@@ -12,6 +13,8 @@ async function main() {
     await runMigrations(db);
     logger.info("database migrations applied");
   }
+  await ensureReferenceData(db); // inserts missing settings/levels/rules/areas; never overwrites edits
+
   const app = createApp({ config, db, logger });
   const server = app.listen(config.PORT, () => logger.info(`gateway listening on :${config.PORT}`));
 

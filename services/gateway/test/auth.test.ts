@@ -140,7 +140,7 @@ describe("roles", () => {
 describe("profile and areas", () => {
   it("lists areas publicly and lets users update their own profile", async () => {
     const areasRes = await request(ctx.app).get("/api/areas");
-    expect(areasRes.body.areas).toEqual([expect.objectContaining({ name: "Central" })]);
+    expect(areasRes.body.areas.map((a: { name: string }) => a.name)).toEqual(["Central", "East", "North", "South", "West"]);
     const user = await createUser(ctx.db, "household");
     const token = await login(ctx.app, user.email, user.password);
     const res = await request(ctx.app).patch("/api/users/me").set("Authorization", `Bearer ${token}`).send({ name: "New Name", areaId });
