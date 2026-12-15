@@ -2,16 +2,21 @@ import { Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
 import AdminHubs from "./pages/AdminHubs";
+import AdminRewards from "./pages/AdminRewards";
 import AdminRoutes from "./pages/AdminRoutes";
 import AdminUsers from "./pages/AdminUsers";
+import CertificatePage from "./pages/CertificatePage";
 import CollectorRoute from "./pages/CollectorRoute";
+import Community from "./pages/Community";
 import Home from "./pages/Home";
 import HubCheckIn from "./pages/HubCheckIn";
 import Hubs from "./pages/Hubs";
+import Leaderboard from "./pages/Leaderboard";
 import Login from "./pages/Login";
 import { MessagePage } from "./pages/Message";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
+import Rewards from "./pages/Rewards";
 import Schedule from "./pages/Schedule";
 import Sort from "./pages/Sort";
 import Status from "./pages/Status";
@@ -86,6 +91,39 @@ export default function App() {
           element={
             <RequireAuth roles={["admin"]}>
               <AdminUsers />
+            </RequireAuth>
+          }
+        />
+        <Route path="certificates/:id" element={<CertificatePage />} />
+        <Route
+          path="rewards"
+          element={
+            <RequireAuth roles={["household"]}>
+              <Rewards />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="community"
+          element={
+            <RequireAuth roles={["household"]}>
+              <Community />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="leaderboard"
+          element={
+            <RequireAuth roles={["household", "admin"]}>
+              <Leaderboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="admin/rewards"
+          element={
+            <RequireAuth roles={["admin"]}>
+              <AdminRewards />
             </RequireAuth>
           }
         />

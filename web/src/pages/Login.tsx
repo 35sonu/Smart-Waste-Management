@@ -11,6 +11,10 @@ const ROLE_PAGES: [string, Role[]][] = [
   ["/admin", ["admin"]],
   ["/collector", ["collector"]],
   ["/schedule", ["household"]],
+  ["/rewards", ["household"]],
+  ["/community", ["household"]],
+  ["/hubs/check-in", ["household"]],
+  ["/leaderboard", ["household", "admin"]],
 ];
 const canVisit = (path: string, role: Role) =>
   ROLE_PAGES.every(([prefix, roles]) => !path.startsWith(prefix) || roles.includes(role));

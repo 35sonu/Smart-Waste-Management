@@ -3,17 +3,22 @@ import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
 import type { Role } from "../lib/types";
+import NotificationBell from "./NotificationBell";
 import { Button } from "./ui";
 
-/** Navigation by role. Later phases add Schedule, Sorting, Hubs, Rewards, Route and dashboards here. */
+/** Navigation by role. */
 const NAV: { to: string; label: string; roles: Role[] }[] = [
   { to: "/schedule", label: "Pickups", roles: ["household"] },
   { to: "/hubs", label: "Hubs", roles: ["household", "collector", "admin"] },
   { to: "/sort", label: "Sorting Assistant", roles: ["household", "collector", "admin"] },
+  { to: "/rewards", label: "Rewards", roles: ["household"] },
+  { to: "/community", label: "Community", roles: ["household"] },
+  { to: "/leaderboard", label: "Leaderboard", roles: ["household", "admin"] },
   { to: "/profile", label: "Profile", roles: ["household", "collector", "admin"] },
   { to: "/collector", label: "My route", roles: ["collector"] },
   { to: "/admin/routes", label: "Routes", roles: ["admin"] },
   { to: "/admin/hubs", label: "Manage hubs", roles: ["admin"] },
+  { to: "/admin/rewards", label: "Manage rewards", roles: ["admin"] },
   { to: "/admin/users", label: "Users", roles: ["admin"] },
 ];
 
@@ -51,6 +56,7 @@ export default function Layout() {
           </Button>
           {user ? (
             <div className="flex items-center gap-2">
+              <NotificationBell />
               <span className="hidden items-center gap-1.5 text-sm sm:flex">
                 <UserRound className="h-4 w-4 text-slate-400" />
                 {user.name}
