@@ -326,12 +326,27 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
     referrals: rewardedReferrals.filter((r) => referralPairs.find((p) => p.refereeId === r)?.referrerId === uid).length,
   });
   const userBadgeRows: (typeof t.userBadges.$inferInsert)[] = [];
+  // The app issues a certificate with every badge and level-up, so the seed does too.
+  const certRows: (typeof t.certificates.$inferInsert)[] = [];
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const certId = () => {
+    const c = Array.from(crypto.randomBytes(12), (b) => alphabet[b % 32]).join("");
+    return `WW-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}`;
+  };
   for (const u of households) {
-    await db.update(t.users).set({ levelId: levelFor(earned.get(u.id) ?? 0).id, streakDays: u === demoHousehold ? 6 : Math.floor(between(0, 5)), lastActiveDate: iso(addDays(today, -1)) }).where(sql`${t.users.id} = ${u.id}`);
+    const level = levelFor(earned.get(u.id) ?? 0);
+    await db.update(t.users).set({ levelId: level.id, streakDays: u === demoHousehold ? 6 : Math.floor(between(0, 5)), lastActiveDate: iso(addDays(today, -1)) }).where(sql`${t.users.id} = ${u.id}`);
+    for (const l of levels) if (l.minPoints > 0 && l.minPoints <= level.minPoints) certRows.push({ userId: u.id, kind: "level", title: `Reached the ${l.name} level`, verificationId: certId(), issuedAt: addDays(today, -Math.floor(between(1, 30))) });
     const m = metrics(u.id);
-    for (const b of badges) if ((m as Record<string, number>)[b.criteria.metric] >= b.criteria.gte) userBadgeRows.push({ userId: u.id, badgeId: b.id });
+    for (const b of badges)
+      if ((m as Record<string, number>)[b.criteria.metric] >= b.criteria.gte) {
+        const at = addDays(today, -Math.floor(between(1, 30)));
+        userBadgeRows.push({ userId: u.id, badgeId: b.id, awardedAt: at });
+        certRows.push({ userId: u.id, kind: "badge", title: `${b.name}: ${b.description}`, verificationId: certId(), issuedAt: at });
+      }
   }
   if (userBadgeRows.length) await db.insert(t.userBadges).values(userBadgeRows);
+  for (let i = 0; i < certRows.length; i += 1000) await db.insert(t.certificates).values(certRows.slice(i, i + 1000));
   await db.update(t.users).set({ levelId: levels[0].id }).where(sql`${t.users.levelId} is null`);
 
   /* --- challenges (current week and month) --- */

@@ -24,7 +24,7 @@ import {
 import { HttpError } from "../lib/http.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import type { Category } from "../services/classifier.js";
-import { currentStreak, earnedSql, getBalance, metricInWindow, spendPoints, userMetrics, type Metric } from "../services/rewards.js";
+import { currentStreak, earnedSql, getBalance, progressChallenges, metricInWindow, spendPoints, userMetrics, type Metric } from "../services/rewards.js";
 import { getSetting } from "../services/settings.js";
 
 const requestId = z.string().uuid().optional();
@@ -272,7 +272,7 @@ export function rewardsRouter(ctx: AppContext) {
       })
       .from(communityProjects)
       .where(eq(communityProjects.active, true))
-      .orderBy(asc(communityProjects.createdAt));
+      .orderBy(asc(communityProjects.createdAt), asc(communityProjects.title));
     res.json({ projects: rows });
   });
 
@@ -302,6 +302,8 @@ export function rewardsRouter(ctx: AppContext) {
   /* ---------------------------------------------------------------- challenges */
 
   router.get("/challenges", auth, async (req, res) => {
+    // Settle first: someone may have met a target before joining, or before this code existed.
+    if (req.user!.role === "household") await db.transaction((tx) => progressChallenges(tx, req.user!.id, tz));
     const now = new Date();
     const rows = await db
       .select({ c: challenges, joinedAt: challengeParticipants.joinedAt, completedAt: challengeParticipants.completedAt })
@@ -338,8 +340,11 @@ export function rewardsRouter(ctx: AppContext) {
     const now = new Date();
     const [c] = await db.select().from(challenges).where(and(eq(challenges.id, id), eq(challenges.active, true), lte(challenges.startsAt, now), gt(challenges.endsAt, now)));
     if (!c) throw new HttpError(404, "Challenge not found or not running");
-    await db.insert(challengeParticipants).values({ challengeId: id, userId: req.user!.id }).onConflictDoNothing();
-    res.status(201).json({ joined: true });
+    const completed = await db.transaction(async (tx) => {
+      await tx.insert(challengeParticipants).values({ challengeId: id, userId: req.user!.id }).onConflictDoNothing();
+      return progressChallenges(tx, req.user!.id, tz); // activity before joining counts
+    });
+    res.status(201).json({ joined: true, completed: completed.map((c) => ({ title: c.title, points: c.award.awarded })) });
   });
 
   /* ---------------------------------------------------------------- referrals */

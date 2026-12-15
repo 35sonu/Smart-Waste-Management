@@ -32,19 +32,19 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <Link to="/" className="flex items-center gap-2 font-bold">
+          <Link to="/" className="flex shrink-0 items-center gap-2 font-bold">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-eco-600 text-white">
               <Leaf className="h-5 w-5" />
             </span>
             WasteWise
           </Link>
-          <nav className="flex flex-1 items-center gap-1" aria-label="Main">
+          <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Main">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? "bg-eco-50 text-eco-700 dark:bg-eco-900/40 dark:text-eco-500" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`
+                  `shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? "bg-eco-50 text-eco-700 dark:bg-eco-900/40 dark:text-eco-500" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`
                 }
               >
                 {l.label}
@@ -55,9 +55,9 @@ export default function Layout() {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <NotificationBell />
-              <span className="hidden items-center gap-1.5 text-sm sm:flex">
+              <span className="hidden items-center gap-1.5 whitespace-nowrap text-sm xl:flex">
                 <UserRound className="h-4 w-4 text-slate-400" />
                 {user.name}
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">

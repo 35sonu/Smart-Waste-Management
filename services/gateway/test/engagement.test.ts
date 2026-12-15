@@ -107,6 +107,29 @@ describe("activity side effects", () => {
     expect((await as(h.token).get("/api/rewards/me")).body.balance).toBe(15 * 3 + 40);
     expect((await as(h.token).get("/api/rewards/challenges")).body.challenges[0].completedAt).not.toBeNull();
   });
+
+  it("completes immediately when the target was already met before joining", async () => {
+    const h = await household("h@test.local");
+    const now = Date.now();
+    const c = await as(admin).post("/api/admin/rewards/challenges", {
+      title: "One hub visit",
+      description: "Visit a hub",
+      period: "weekly",
+      metric: "hub_visits",
+      target: 1,
+      points: 30,
+      startsAt: new Date(now - 3600_000).toISOString(),
+      endsAt: new Date(now + 86_400_000).toISOString(),
+      active: true,
+    });
+    const [hub] = await hubsN(1);
+    await as(h.token).post(`/api/hubs/${hub}/check-in`, CP);
+    const join = await as(h.token).post(`/api/rewards/challenges/${c.body.challenge.id}/join`);
+    expect(join.body.completed).toEqual([{ title: "One hub visit", points: 30 }]);
+    await as(h.token).post(`/api/rewards/challenges/${c.body.challenge.id}/join`); // again: no double pay
+    await as(h.token).get("/api/rewards/challenges");
+    expect((await as(h.token).get("/api/rewards/me")).body.balance).toBe(15 + 30);
+  });
 });
 
 describe("redemption", () => {

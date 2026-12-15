@@ -227,7 +227,8 @@ function metricSql(metric: Metric, userId: string, from?: Date, to?: Date) {
 /** All lifetime metrics in one query. */
 export async function userMetrics(db: Db | Tx, userId: string): Promise<Record<Metric, number>> {
   const [row] = await db.select(Object.fromEntries(METRICS.map((m) => [m, metricSql(m, userId)])) as Record<Metric, ReturnType<typeof metricSql>>).from(sql`(select 1) as one`);
-  return Object.fromEntries(METRICS.map((m) => [m, Number(row[m])])) as Record<Metric, number>;
+  // real columns are float4, so round away artefacts like 40.19999694
+  return Object.fromEntries(METRICS.map((m) => [m, Math.round(Number(row[m]) * 10) / 10])) as Record<Metric, number>;
 }
 
 export async function metricInWindow(db: Db | Tx, userId: string, metric: Metric, from: Date, to: Date): Promise<number> {
@@ -253,8 +254,11 @@ export async function evaluateBadges(tx: Tx, userId: string) {
   return out;
 }
 
-/** Updates progress of the user's joined, running challenges; completes and rewards those that reach the target. */
-async function progressChallenges(tx: Tx, userId: string, timezone: string) {
+/**
+ * Updates progress of the user's joined, running challenges; completes and rewards those that reach the target.
+ * Idempotent (the reward's ledger key is per challenge), so it is also safe to call on join and on read.
+ */
+export async function progressChallenges(tx: Tx, userId: string, timezone: string) {
   const now = new Date();
   const joined = await tx
     .select({ c: challenges })

@@ -41,7 +41,7 @@ function Challenges() {
   });
   const join = useMutation({
     mutationFn: (id: string) => api(`/api/rewards/challenges/${id}/join`, { method: "POST" }),
-    onSuccess: () => refresh("challenges"),
+    onSuccess: () => refresh("challenges", "rewards", "notifications"),
   });
   if (q.isLoading) return <Spinner />;
   if (!q.data?.length) return <p className="text-sm text-slate-500">No challenges are running right now.</p>;
@@ -91,7 +91,7 @@ function Projects() {
     onSuccess: (r, v) => {
       setThanks(`Thank you! You donated ${r.donated} points.`);
       setAmounts((a) => ({ ...a, [v.id]: "" }));
-      refresh("projects", "rewards");
+      refresh("projects", "rewards", "catalog");
     },
   });
   if (q.isLoading) return <Spinner />;
