@@ -7,6 +7,7 @@ import { Button } from "./ui";
 
 /** Navigation by role. Later phases add Schedule, Sorting, Hubs, Rewards, Route and dashboards here. */
 const NAV: { to: string; label: string; roles: Role[] }[] = [
+  { to: "/schedule", label: "Pickups", roles: ["household"] },
   { to: "/sort", label: "Sorting Assistant", roles: ["household", "collector", "admin"] },
   { to: "/profile", label: "Profile", roles: ["household", "collector", "admin"] },
   { to: "/admin/users", label: "Users", roles: ["admin"] },

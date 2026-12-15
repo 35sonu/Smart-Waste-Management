@@ -18,6 +18,6 @@ Waste Image → Image Processing → MobileNetV2 → Waste Category → Collecti
 ```bash
 cp services/gateway/.env.example services/gateway/.env   # then set JWT_SECRET (see below)
 docker compose up --build                                 # web → http://localhost:8080
-docker compose exec gateway npm run db:seed               # sample New Delhi data (labelled seed)
+docker compose exec gateway npm run db:seed:prod          # sample New Delhi data (labelled seed)
 ```
 Generate a JWT secret: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`

@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import { MessagePage } from "./pages/Message";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
+import Schedule from "./pages/Schedule";
 import Sort from "./pages/Sort";
 import Status from "./pages/Status";
 
@@ -18,6 +19,14 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="status" element={<Status />} />
+        <Route
+          path="schedule"
+          element={
+            <RequireAuth roles={["household"]}>
+              <Schedule />
+            </RequireAuth>
+          }
+        />
         <Route
           path="sort"
           element={
