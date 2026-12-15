@@ -13,8 +13,10 @@ import crypto from "node:crypto";
 import { createDb, type Db } from "../db/client.js";
 import { runMigrations } from "../db/migrate.js";
 import { ensureReferenceData } from "../db/reference.js";
+import { HttpRouteOptimizer } from "../services/optimizer.js";
 import { occurrences } from "../services/scheduling.js";
 import * as t from "../db/schema.js";
+import { seedPastRoutes } from "./pastRoutes.js";
 import { CATALOG, DEPOTS, FIRST_NAMES, HUBS, LAST_NAMES, PROJECTS, STREETS } from "./data.js";
 
 type Category = (typeof t.wasteCategory.enumValues)[number];
@@ -404,6 +406,15 @@ async function main() {
     const password = process.env.SEED_DEMO_PASSWORD || crypto.randomBytes(9).toString("base64url");
     const summary = await seed(db, { password });
     console.log("Seed complete (all rows labelled is_seed = true):", summary);
+    // Route history comes from the real optimizer. Skipped (with a note) if it isn't running.
+    if (!process.argv.includes("--no-routes")) {
+      try {
+        console.log(`Planning past days with the route optimizer at ${config.ROUTE_OPTIMIZER_URL} ...`);
+        console.log("Route history:", await seedPastRoutes(db, new HttpRouteOptimizer(config.ROUTE_OPTIMIZER_URL, 30_000), config.APP_TIMEZONE));
+      } catch (e) {
+        console.warn(`Skipped route history: ${(e as Error).message}. Start the route optimizer and run "npm run db:seed:routes" to add it.`);
+      }
+    }
     console.log("Demo logins: admin@wastewise.demo · collector@wastewise.demo · household@wastewise.demo");
     console.log(generated ? `Generated demo password (shown once, not stored): ${password}` : "Demo password: value of SEED_DEMO_PASSWORD");
   } finally {

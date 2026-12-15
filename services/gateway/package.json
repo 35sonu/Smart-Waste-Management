@@ -16,7 +16,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env src/seed/index.ts",
     "db:migrate:prod": "node dist/db/migrate.js",
-    "db:seed:prod": "node dist/seed/index.js"
+    "db:seed:prod": "node dist/seed/index.js",
+    "db:seed:routes": "tsx --env-file-if-exists=.env src/seed/routesOnly.ts",
+    "db:seed:routes:prod": "node dist/seed/routesOnly.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

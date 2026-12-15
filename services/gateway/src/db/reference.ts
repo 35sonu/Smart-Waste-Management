@@ -55,6 +55,11 @@ export const SETTINGS = [
   { key: "service_min_per_stop", value: 4, description: "Minutes spent at each pickup stop" },
   { key: "cancel_cutoff_hours", value: 2, description: "Pickups cannot be cancelled or rescheduled within this many hours of the slot start" },
   { key: "low_confidence_threshold", value: 0.6, description: "Below this classifier confidence the user is asked to confirm the category" },
+  {
+    key: "alert_thresholds",
+    value: { slotFullPct: 85, reportAgeHours: 48, lowStock: 5, missedRatePct: 10, missedMinPickups: 20, idleHubDays: 30, lowConfidencePct: 50, lowConfidenceMinScans: 20 },
+    description: "When the admin dashboard raises alerts (slot % booked, report age, reward stock, missed-pickup %, idle hub days, low-confidence scan %)",
+  },
   { key: "slot_start_hours", value: { morning: 8, afternoon: 13, evening: 17 }, description: "Local start hour of each pickup slot" },
 ];
 

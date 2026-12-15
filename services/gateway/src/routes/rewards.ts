@@ -26,15 +26,12 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import type { Category } from "../services/classifier.js";
 import { currentStreak, earnedSql, getBalance, progressChallenges, metricInWindow, spendPoints, userMetrics, type Metric } from "../services/rewards.js";
 import { getSetting } from "../services/settings.js";
+import { leaderboard, publicName } from "../services/leaderboard.js";
 
 const requestId = z.string().uuid().optional();
 const PERIODS = ["weekly", "monthly", "all"] as const;
 
-/** "Asha Verma" -> "Asha V." on public boards. */
-export const publicName = (name: string) => {
-  const [first, ...rest] = name.trim().split(/\s+/);
-  return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
-};
+export { publicName };
 
 export function rewardsRouter(ctx: AppContext) {
   const { db, config } = ctx;
@@ -140,29 +137,7 @@ export function rewardsRouter(ctx: AppContext) {
   /** Earned points (spending excluded) by households in the period; top 20 plus the caller's own rank. */
   router.get("/leaderboard", auth, async (req, res) => {
     const q = z.object({ period: z.enum(PERIODS).default("weekly"), areaId: z.string().uuid().optional() }).parse(req.query);
-    const since =
-      q.period === "all"
-        ? sql`'-infinity'::timestamptz`
-        : sql`(date_trunc(${q.period === "weekly" ? "week" : "month"}, now() at time zone ${tz}) at time zone ${tz})`;
-    const { rows } = await db.execute<{ id: string; name: string; area: string | null; level: string | null; points: number; rank: number }>(sql`
-      with totals as (
-        select u.id, u.name, a.name as area, l.name as level,
-               coalesce(sum(p.delta) filter (where p.delta > 0 and p.trigger not in ('redemption', 'donation') and p.created_at >= ${since}), 0)::int as points
-        from ${users} u
-        left join ${pointsLedger} p on p.user_id = u.id
-        left join ${areas} a on a.id = u.area_id
-        left join ${levels} l on l.id = u.level_id
-        where u.role = 'household' and u.is_active ${q.areaId ? sql`and u.area_id = ${q.areaId}` : sql``}
-        group by u.id, a.name, l.name
-      )
-      select *, rank() over (order by points desc)::int as rank from totals where points > 0 order by points desc, name limit 200`);
-    const me = rows.find((r) => r.id === req.user!.id);
-    res.json({
-      period: q.period,
-      entries: rows.slice(0, 20).map((r) => ({ rank: r.rank, name: publicName(r.name), area: r.area, level: r.level, points: r.points, isYou: r.id === req.user!.id })),
-      you: me ? { rank: me.rank, points: me.points } : null,
-      participants: rows.length,
-    });
+    res.json({ period: q.period, ...(await leaderboard(db, { timezone: tz, period: q.period, areaId: q.areaId, userId: req.user!.id })) });
   });
 
   /* ---------------------------------------------------------------- catalog and redemption */

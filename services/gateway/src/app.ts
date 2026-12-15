@@ -13,6 +13,8 @@ import { createStorage, type Storage } from "./lib/storage.js";
 import { areasRouter } from "./routes/areas.js";
 import { addressesRouter } from "./routes/addresses.js";
 import { adminRewardsRouter } from "./routes/adminRewards.js";
+import { analyticsRouter } from "./routes/analytics.js";
+import { dashboardRouter } from "./routes/dashboard.js";
 import { communityRouter } from "./routes/community.js";
 import { notificationsRouter } from "./routes/notifications.js";
 import { rewardsRouter } from "./routes/rewards.js";
@@ -79,6 +81,8 @@ export function createApp(input: AppDeps) {
   app.use("/api/admin/rewards", adminRewardsRouter(deps));
   app.use("/api/community", communityRouter(deps));
   app.use("/api/notifications", notificationsRouter(deps));
+  app.use("/api/dashboard", dashboardRouter(deps));
+  app.use("/api/analytics", analyticsRouter(deps));
   app.use("/api/files", filesRouter(deps));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));

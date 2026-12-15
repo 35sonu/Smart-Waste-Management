@@ -7,9 +7,8 @@ import { HttpError } from "../lib/http.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { awardPoints } from "../services/rewards.js";
 import { slotRules } from "../services/scheduling.js";
-import { getSetting } from "../services/settings.js";
+import { buildOptimizeRequest, optimizerParams } from "../services/routePlanning.js";
 
-const SLOT_LENGTH_MIN = 180;
 const isoDate = z.string().date();
 const planBody = z.object({ date: isoDate, areaId: z.string().uuid() });
 const dayQuery = z.object({ date: isoDate, areaId: z.string().uuid().optional() });
@@ -124,13 +123,7 @@ export function routesRouter(ctx: AppContext) {
     const [area] = await db.select().from(areas).where(eq(areas.id, areaId));
     if (!area) throw new HttpError(404, "Area not found");
     const rules = await slotRules(db, tz);
-    const params = {
-      avg_speed_kmh: await getSetting(db, "avg_speed_kmh", 18),
-      service_min: await getSetting(db, "service_min_per_stop", 4),
-      fuel_l_per_km: await getSetting(db, "fuel_l_per_km", 0.4),
-      co2_kg_per_l: await getSetting(db, "co2_kg_per_l", 2.68),
-      time_limit_s: 5,
-    };
+    const params = await optimizerParams(db);
 
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`plan|${date}|${areaId}`}))`);
@@ -156,18 +149,7 @@ export function routesRouter(ctx: AppContext) {
       const fleet = await tx.select().from(vehicles).where(and(eq(vehicles.areaId, areaId), eq(vehicles.active, true))).orderBy(asc(vehicles.code));
       if (!due.length) return { plan: null, routeIds: [] as string[] };
 
-      const plan = await optimizer.optimize({
-        vehicles: fleet.map((v) => ({ id: v.id, capacity_kg: v.capacityKg, depot: { lat: v.depotLat, lng: v.depotLng }, allowed_categories: v.allowedCategories })),
-        stops: due.map((p) => ({
-          id: p.id,
-          location: { lat: p.lat, lng: p.lng },
-          demand_kg: p.estWeightKg,
-          categories: p.categories,
-          window_start_min: rules.startHours[p.slot] * 60,
-          window_end_min: rules.startHours[p.slot] * 60 + SLOT_LENGTH_MIN,
-        })),
-        params,
-      });
+      const plan = await optimizer.optimize(buildOptimizeRequest(fleet, due, rules, params));
 
       // Collectors of the area take routes in turn.
       const crew = await tx
