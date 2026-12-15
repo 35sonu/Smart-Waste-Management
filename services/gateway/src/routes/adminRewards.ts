@@ -62,7 +62,9 @@ export function adminRewardsRouter(ctx: AppContext) {
   };
 
   /* rules */
+  /** Point rules: points per action and daily limits. */
   router.get("/rules", async (_req, res) => res.json({ rules: await db.select().from(rewardRules).orderBy(asc(rewardRules.trigger)) }));
+  /** Change a point rule. */
   router.patch("/rules/:trigger", async (req, res) => {
     const trigger = z.enum(rewardTrigger.enumValues).parse(req.params.trigger);
     const b = nonEmpty(ruleBody).parse(req.body);
@@ -70,11 +72,14 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* levels (thresholds by lifetime earned points; users move on their next award) */
+  /** Levels and their thresholds. */
   router.get("/levels", async (_req, res) => res.json({ levels: await db.select().from(levels).orderBy(asc(levels.minPoints)) }));
+  /** Add a level. */
   router.post("/levels", async (req, res) => {
     const b = z.object(levelBody).parse(req.body);
     res.status(201).json({ level: (await uniqueGuard(db.insert(levels).values(b).returning(), "A level with this name or threshold exists"))[0] });
   });
+  /** Edit a level. */
   router.patch("/levels/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = nonEmpty(levelBody).parse(req.body);
@@ -82,6 +87,7 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* badges */
+  /** Badges and their criteria. */
   router.get("/badges", async (_req, res) => {
     const rows = await db
       .select({ b: badges, holders: sql<number>`(select count(*)::int from user_badges ub where ub.badge_id = "badges"."id")` })
@@ -89,10 +95,12 @@ export function adminRewardsRouter(ctx: AppContext) {
       .orderBy(asc(badges.createdAt));
     res.json({ badges: rows.map((r) => ({ ...r.b, holders: r.holders })) });
   });
+  /** Add a badge. */
   router.post("/badges", async (req, res) => {
     const b = z.object(badgeBody).parse(req.body);
     res.status(201).json({ badge: (await uniqueGuard(db.insert(badges).values(b).returning(), "A badge with this code exists"))[0] });
   });
+  /** Edit a badge. */
   router.patch("/badges/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = nonEmpty(badgeBody).parse(req.body);
@@ -100,6 +108,7 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* catalog */
+  /** The rewards catalog, including hidden items. */
   router.get("/catalog", async (_req, res) => {
     const rows = await db
       .select({ item: rewardsCatalog, redeemed: sql<number>`(select count(*)::int from redemptions r where r.reward_id = "rewards_catalog"."id")` })
@@ -107,10 +116,12 @@ export function adminRewardsRouter(ctx: AppContext) {
       .orderBy(asc(rewardsCatalog.costPoints));
     res.json({ items: rows.map((r) => ({ ...r.item, redeemed: r.redeemed })) });
   });
+  /** Add a reward. */
   router.post("/catalog", async (req, res) => {
     const b = z.object(catalogBody).parse(req.body);
     res.status(201).json({ item: (await db.insert(rewardsCatalog).values(b).returning())[0] });
   });
+  /** Edit a reward's cost, stock or visibility. */
   router.patch("/catalog/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = nonEmpty(catalogBody).parse(req.body);
@@ -118,6 +129,7 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* redemptions: mark used, or cancel and refund */
+  /** All redemptions, filterable by status. */
   router.get("/redemptions", async (_req, res) => {
     const rows = await db
       .select({ r: redemptions, user: users.name, email: users.email, reward: rewardsCatalog.title })
@@ -128,6 +140,7 @@ export function adminRewardsRouter(ctx: AppContext) {
       .limit(200);
     res.json({ redemptions: rows.map((x) => ({ ...x.r, user: x.user, email: x.email, reward: x.reward })) });
   });
+  /** Mark a coupon used, or cancel it with a points refund. */
   router.patch("/redemptions/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const { status } = z.object({ status: z.enum(["used", "cancelled"]) }).parse(req.body);
@@ -147,11 +160,14 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* community projects */
+  /** Community projects. */
   router.get("/projects", async (_req, res) => res.json({ projects: await db.select().from(communityProjects).orderBy(asc(communityProjects.createdAt)) }));
+  /** Add a community project. */
   router.post("/projects", async (req, res) => {
     const b = z.object(projectBody).parse(req.body);
     res.status(201).json({ project: (await db.insert(communityProjects).values(b).returning())[0] });
   });
+  /** Edit a project. */
   router.patch("/projects/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = nonEmpty(projectBody).parse(req.body);
@@ -159,6 +175,7 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* challenges */
+  /** Challenges. */
   router.get("/challenges", async (_req, res) => {
     const rows = await db
       .select({
@@ -170,6 +187,7 @@ export function adminRewardsRouter(ctx: AppContext) {
       .orderBy(desc(challenges.startsAt));
     res.json({ challenges: rows.map((r) => ({ ...r.c, participants: r.participants, completed: r.completed })) });
   });
+  /** Add a challenge. */
   router.post("/challenges", async (req, res) => {
     const b = z
       .object(challengeBody)
@@ -177,6 +195,7 @@ export function adminRewardsRouter(ctx: AppContext) {
       .parse(req.body);
     res.status(201).json({ challenge: (await db.insert(challenges).values(b).returning())[0] });
   });
+  /** Edit a challenge. */
   router.patch("/challenges/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = nonEmpty(challengeBody).parse(req.body);
@@ -184,6 +203,7 @@ export function adminRewardsRouter(ctx: AppContext) {
   });
 
   /* manual points correction (anti-abuse or goodwill), always with a reason */
+  /** Adjust a user's points with a reason (recorded in the ledger). */
   router.post("/points/adjust", async (req, res) => {
     const b = z.object({ userId: z.string().uuid(), delta: z.number().int().min(-100_000).max(100_000).refine((d) => d !== 0, "Must not be 0"), note: z.string().trim().min(5, "Give a reason").max(200) }).parse(req.body);
     const [u] = await db.select({ id: users.id }).from(users).where(eq(users.id, b.userId));

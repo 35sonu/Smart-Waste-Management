@@ -23,6 +23,7 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: services/gateway/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run docs:api:check
       - run: npm test
       - run: npm run build
       - name: Migrate and seed a fresh database

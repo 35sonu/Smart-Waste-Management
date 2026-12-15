@@ -181,6 +181,7 @@ export function pickupsRouter(ctx: AppContext) {
     return p;
   };
 
+  /** Cancel your pickup (before the slot's cut-off). */
   router.post("/:id/cancel", async (req, res) => {
     const p = await ownPickup(req);
     const rules = await slotRules(db, tz);
@@ -190,6 +191,7 @@ export function pickupsRouter(ctx: AppContext) {
     res.json({ pickup: withActions(await getPickup(p.id), rules) });
   });
 
+  /** Move your pickup to another open slot (before the cut-off). */
   router.post("/:id/reschedule", async (req, res) => {
     const p = await ownPickup(req);
     const b = rescheduleBody.parse(req.body);
@@ -208,6 +210,7 @@ export function pickupsRouter(ctx: AppContext) {
   });
 
   /* ---- recurring schedules ---- */
+  /** Your recurring pickups. */
   router.get("/schedules", async (req, res) => {
     const rows = await db
       .select({
@@ -272,6 +275,7 @@ export function pickupsRouter(ctx: AppContext) {
   });
 
   /* ---- staff: who is being collected on a day (route planning builds on this) ---- */
+  /** Staff: a day's pickups with map coordinates. */
   router.get("/day", requireRole("admin", "collector"), async (req, res) => {
     const q = dayQuery.parse(req.query);
     const where = and(eq(pickups.date, q.date), inArray(pickups.status, [...ACTIVE, "completed", "missed"]), q.areaId ? eq(pickups.areaId, q.areaId) : undefined);

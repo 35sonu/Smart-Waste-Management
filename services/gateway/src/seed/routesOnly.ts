@@ -6,7 +6,7 @@ import { seedPastRoutes } from "./pastRoutes.js";
 
 const config = loadConfig();
 const { db, pool } = createDb(config.DATABASE_URL, config.DATABASE_SSL);
-seedPastRoutes(db, new HttpRouteOptimizer(config.ROUTE_OPTIMIZER_URL, 30_000), config.APP_TIMEZONE)
+seedPastRoutes(db, new HttpRouteOptimizer(config.ROUTE_OPTIMIZER_URL, 30_000, config.SERVICE_TOKEN), config.APP_TIMEZONE)
   .then((r) => console.log("Route history:", r))
   .catch((e) => {
     console.error((e as Error).message);

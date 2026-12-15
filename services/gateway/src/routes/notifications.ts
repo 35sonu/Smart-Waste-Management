@@ -11,6 +11,7 @@ export function notificationsRouter(ctx: AppContext) {
   const router = Router();
   router.use(requireAuth(ctx));
 
+  /** Your notifications, newest first, with the unread count. */
   router.get("/", async (req, res) => {
     const userId = req.user!.id;
     const [rows, [{ unread }]] = await Promise.all([
@@ -20,11 +21,13 @@ export function notificationsRouter(ctx: AppContext) {
     res.json({ notifications: rows.map(({ userId: _u, ...n }) => n), unread });
   });
 
+  /** Mark all your notifications read. */
   router.post("/read-all", async (req, res) => {
     await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, req.user!.id), isNull(notifications.readAt)));
     res.json({ unread: 0 });
   });
 
+  /** Mark one notification read. */
   router.post("/:id/read", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.id, id), eq(notifications.userId, req.user!.id), isNull(notifications.readAt)));

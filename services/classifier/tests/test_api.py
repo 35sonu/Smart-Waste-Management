@@ -45,3 +45,11 @@ def test_predict_rejects_files_over_5mb_with_413(client):
 
 def test_predict_requires_a_file(client):
     assert client.post("/predict").status_code == 422
+
+
+def test_service_token_required_when_set(client, monkeypatch):
+    monkeypatch.setenv("SERVICE_TOKEN", "s3cret-token-for-tests")
+    assert client.get("/model-info").status_code == 401
+    assert client.get("/model-info", headers={"X-Service-Token": "wrong"}).status_code == 401
+    assert client.get("/model-info", headers={"X-Service-Token": "s3cret-token-for-tests"}).status_code == 200
+    assert client.get("/health").status_code == 200  # health stays open for the platform's checks

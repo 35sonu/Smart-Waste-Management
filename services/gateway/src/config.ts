@@ -22,6 +22,8 @@ const schema = z.object({
   PUBLIC_WEB_URL: z.string().url().default("http://localhost:8080"),
   CLASSIFIER_URL: z.string().url().default("http://localhost:8001"),
   ROUTE_OPTIMIZER_URL: z.string().url().default("http://localhost:8002"),
+  /** Shared secret sent to the classifier and route optimizer when they're on the public internet (e.g. Render free tier). */
+  SERVICE_TOKEN: z.string().min(16).optional().or(z.literal("").transform(() => undefined)),
   DOWNSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   MIGRATE_ON_START: z
     .enum(["true", "false"])

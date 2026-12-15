@@ -9,11 +9,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 
 from .categories import CATEGORIES, GROUP_OF
 from .model import Predictor, load_predictor
 from .preprocess import InvalidImage, load_image, to_model_input
+from .security import require_service_token
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
 
@@ -49,7 +50,7 @@ def create_app(predictor: Predictor | None = None) -> FastAPI:
             "model_version": getattr(p, "model_version", None),
         }
 
-    @app.get("/model-info")
+    @app.get("/model-info", dependencies=[Depends(require_service_token)])
     def model_info() -> dict:
         p = get_predictor()
         metrics = getattr(p, "metrics", {}) or {}
@@ -67,7 +68,7 @@ def create_app(predictor: Predictor | None = None) -> FastAPI:
             "trained_at": metrics.get("trained_at"),
         }
 
-    @app.post("/predict")
+    @app.post("/predict", dependencies=[Depends(require_service_token)])
     async def predict(file: Annotated[UploadFile, File()]) -> dict:
         started = time.perf_counter()
         data = await file.read(MAX_UPLOAD_BYTES + 1)

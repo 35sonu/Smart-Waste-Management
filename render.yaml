@@ -1,0 +1,125 @@
+# Render Blueprint: the 3 services and the web app. The database and image storage are on Supabase.
+# Read docs/DEPLOY.md first. Values marked `sync: false` are asked for when you create the Blueprint.
+# All on the free plan in Singapore (closest Render region to Delhi). Free services sleep after
+# 15 minutes without traffic; the first request after that takes about a minute.
+
+envVarGroups:
+  # Shared secret so only the gateway can call the two Python services (they get public URLs on the free plan).
+  - name: wastewise-internal
+    envVars:
+      - key: SERVICE_TOKEN
+        generateValue: true
+
+services:
+  # Service 1: MobileNetV2 waste classifier (TFLite runtime, ~450 MB image)
+  - type: web
+    name: wastewise-classifier
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/classifier
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - fromGroup: wastewise-internal
+      - key: LOG_LEVEL
+        value: INFO
+
+  # Service 2: route optimizer (OR-Tools VRP)
+  - type: web
+    name: wastewise-route-optimizer
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/route-optimizer
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - fromGroup: wastewise-internal
+
+  # Service 3: gateway (API + orchestration). Runs database migrations on start.
+  - type: web
+    name: wastewise-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/gateway
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - fromGroup: wastewise-internal
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Supabase "Session pooler" connection string (IPv4), with the database password filled in.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: MIGRATE_ON_START
+        value: "true"
+      # https URLs of the two services above, e.g. https://wastewise-classifier.onrender.com
+      - key: CLASSIFIER_URL
+        sync: false
+      - key: ROUTE_OPTIMIZER_URL
+        sync: false
+      # Free services can take ~60 s to wake up.
+      - key: DOWNSTREAM_TIMEOUT_MS
+        value: "90000"
+      # The web app's URL, e.g. https://wastewise-web.onrender.com (CORS and QR posters)
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: scans
+      - key: EMAIL_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+
+  # Web app: static React build. Calls the gateway directly (CORS), so it needs the gateway URL at build time.
+  - type: web
+    name: wastewise-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # e.g. https://wastewise-gateway.onrender.com (no trailing slash)
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

@@ -42,3 +42,14 @@ def test_rejects_bad_input():
     bad = {**body, "stops": [{**body["stops"][0], "window_start_min": 700, "window_end_min": 600}]}
     assert client.post("/optimize", json=bad).status_code == 422
     assert client.post("/optimize", json={**body, "params": {"time_limit_s": 999}}).status_code == 422
+
+
+def test_service_token_required_when_set(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    monkeypatch.setenv("SERVICE_TOKEN", "s3cret-token-for-tests")
+    c = TestClient(app)
+    assert c.post("/optimize", json={}).status_code == 401
+    assert c.get("/health").status_code == 200

@@ -26,13 +26,19 @@ export class HttpClassifier implements Classifier {
   constructor(
     private baseUrl: string,
     private timeoutMs: number,
+    private token?: string,
   ) {}
+
+  private get auth(): Record<string, string> {
+    return this.token ? { "X-Service-Token": this.token } : {};
+  }
 
   async classify(jpeg: Buffer): Promise<ClassifierResult> {
     let res: Response;
     try {
       res = await fetchWithRetry(`${this.baseUrl}/predict`, {
         method: "POST",
+        headers: this.auth,
         // A getter gives every retry a fresh FormData, so the whole body is re-sent.
         get body() {
           const form = new FormData();
@@ -55,7 +61,7 @@ export class HttpClassifier implements Classifier {
   async modelInfo() {
     let res: Response;
     try {
-      res = await fetchWithRetry(`${this.baseUrl}/model-info`, { timeoutMs: this.timeoutMs, retries: 1 });
+      res = await fetchWithRetry(`${this.baseUrl}/model-info`, { headers: this.auth, timeoutMs: this.timeoutMs, retries: 1 });
     } catch {
       throw new HttpError(503, UNAVAILABLE, "classifier_unavailable");
     }

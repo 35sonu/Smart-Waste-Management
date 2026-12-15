@@ -47,8 +47,8 @@ export function createApp(input: AppDeps) {
   const deps: AppContext = {
     ...input,
     storage: input.storage ?? createStorage(input.config),
-    classifier: input.classifier ?? new HttpClassifier(input.config.CLASSIFIER_URL, input.config.DOWNSTREAM_TIMEOUT_MS),
-    optimizer: input.optimizer ?? new HttpRouteOptimizer(input.config.ROUTE_OPTIMIZER_URL, input.config.DOWNSTREAM_TIMEOUT_MS),
+    classifier: input.classifier ?? new HttpClassifier(input.config.CLASSIFIER_URL, input.config.DOWNSTREAM_TIMEOUT_MS, input.config.SERVICE_TOKEN),
+    optimizer: input.optimizer ?? new HttpRouteOptimizer(input.config.ROUTE_OPTIMIZER_URL, input.config.DOWNSTREAM_TIMEOUT_MS, input.config.SERVICE_TOKEN),
   };
   const { config, logger } = deps;
   const app = express();

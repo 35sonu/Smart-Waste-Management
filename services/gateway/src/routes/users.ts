@@ -28,6 +28,7 @@ export function usersRouter(deps: AppDeps) {
   const auth = requireAuth(deps);
 
   /* ---- the signed-in user's own profile ---- */
+  /** Update your own name, area or notification settings. */
   router.patch("/me", auth, async (req, res) => {
     const body = profileBody.parse(req.body);
     if (body.areaId) {
@@ -52,6 +53,7 @@ export function usersRouter(deps: AppDeps) {
   });
 
   /* ---- admin: user management ---- */
+  /** Admin: list and search users by role, area or text. */
   router.get("/", auth, requireRole("admin"), async (req, res) => {
     const q = listQuery.parse(req.query);
     const filters: SQL[] = [];

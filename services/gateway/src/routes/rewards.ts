@@ -116,6 +116,7 @@ export function rewardsRouter(ctx: AppContext) {
     });
   });
 
+  /** Your points history (every entry with its balance after). */
   router.get("/ledger", auth, async (req, res) => {
     const q = z.object({ page: z.coerce.number().int().min(1).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(25) }).parse(req.query);
     const where = eq(pointsLedger.userId, req.user!.id);
@@ -142,6 +143,7 @@ export function rewardsRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- catalog and redemption */
 
+  /** Rewards you can redeem, with whether you can afford them and why not. */
   router.get("/catalog", auth, async (req, res) => {
     const now = new Date();
     const lvl = await levelOf(req.user!.id);
@@ -213,6 +215,7 @@ export function rewardsRouter(ctx: AppContext) {
     });
   });
 
+  /** Your coupons. */
   router.get("/redemptions", auth, async (req, res) => {
     const rows = await db
       .select({
@@ -233,6 +236,7 @@ export function rewardsRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- donations */
 
+  /** Community projects you can donate points to. */
   router.get("/projects", auth, async (req, res) => {
     const rows = await db
       .select({
@@ -276,6 +280,7 @@ export function rewardsRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- challenges */
 
+  /** Running challenges with your progress (settles completed ones). */
   router.get("/challenges", auth, async (req, res) => {
     // Settle first: someone may have met a target before joining, or before this code existed.
     if (req.user!.role === "household") await db.transaction((tx) => progressChallenges(tx, req.user!.id, tz));
@@ -310,6 +315,7 @@ export function rewardsRouter(ctx: AppContext) {
     res.json({ challenges: out });
   });
 
+  /** Join a challenge. */
   router.post("/challenges/:id/join", ...household, async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const now = new Date();
@@ -324,6 +330,7 @@ export function rewardsRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- referrals */
 
+  /** Your referral code and the people who joined with it. */
   router.get("/referrals", auth, async (req, res) => {
     const [me] = await db.select({ code: users.referralCode }).from(users).where(eq(users.id, req.user!.id));
     const rows = await db
@@ -343,6 +350,7 @@ export function rewardsRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- certificates */
 
+  /** Your certificates (badges and levels). */
   router.get("/certificates", auth, async (req, res) => {
     const rows = await db.select().from(certificates).where(eq(certificates.userId, req.user!.id)).orderBy(desc(certificates.issuedAt));
     res.json({ certificates: rows.map(({ userId: _u, ...c }) => c) });

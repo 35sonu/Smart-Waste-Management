@@ -43,6 +43,7 @@ export function analyticsRouter(ctx: AppContext) {
     return { from, to, areaId: q.areaId };
   };
 
+  /** KPIs (with the previous period), daily series, per-area table, route and scan quality for a date range and area. */
   router.get("/overview", async (req, res) => {
     const r = range(req.query);
     const [current, previous, days, weeks, areas, routes, scans] = await Promise.all([
@@ -57,16 +58,19 @@ export function analyticsRouter(ctx: AppContext) {
     res.json({ range: r, previousRange: previousRange(r), kpis: current, previous, daily: days, weekly: weeks, areas, routes, scans });
   });
 
+  /** Pickup density on a grid, all or missed only. */
   router.get("/heatmap", async (req, res) => {
     const r = range(req.query);
     const { status } = z.object({ status: z.enum(["all", "missed"]).default("all") }).parse(req.query);
     res.json({ range: r, status, ...(await heatmap(db, { ...r, status })) });
   });
 
+  /** Things that need attention, with a recommendation and link. */
   router.get("/alerts", async (_req, res) => {
     res.json({ alerts: await alerts(db, tz) });
   });
 
+  /** CSV export: pickups, routes, scans, hub-visits or points (IDs only). */
   router.get("/export/:dataset", async (req, res) => {
     const dataset = z.enum(EXPORTS).parse(req.params.dataset.replace(/\.csv$/, ""));
     const r = range(req.query);

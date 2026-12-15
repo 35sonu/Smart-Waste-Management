@@ -61,7 +61,7 @@ export function SlotPicker({
                 role="option"
                 aria-selected={isSel}
                 onClick={() => setDay(d.date)}
-                className={`rounded-xl border px-1 py-2 text-center text-xs ${isSel ? "border-eco-600 bg-eco-50 dark:bg-eco-900/30" : "border-slate-200 dark:border-slate-800"} ${ok ? "" : "opacity-50"}`}
+                className={`rounded-xl border px-1 py-2 text-center text-xs ${isSel ? "border-eco-600 bg-eco-50 dark:bg-eco-900/30" : "border-slate-200 dark:border-slate-800"} ${ok ? "" : "border-dashed text-slate-500 dark:text-slate-400"}`}
               >
                 <span aria-hidden className="block font-semibold">
                   {wd.replace(",", "")}

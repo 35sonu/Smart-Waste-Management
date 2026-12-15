@@ -66,5 +66,10 @@ export async function alwaysOpenHub(adminToken: string, name: string) {
     },
   });
   const { url } = await api<{ url: string }>(`/api/hubs/${hub.id}/qr`, { token: adminToken });
-  return { id: hub.id, qrPath: new URL(url).pathname + new URL(url).search };
+  return {
+    id: hub.id,
+    qrPath: new URL(url).pathname + new URL(url).search,
+    /** Takes the test hub off the public map. */
+    hide: () => api(`/api/hubs/${hub.id}`, { token: adminToken, method: "PATCH", body: { active: false } }),
+  };
 }

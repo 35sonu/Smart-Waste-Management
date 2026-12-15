@@ -75,6 +75,7 @@ export function communityRouter(ctx: AppContext) {
     res.status(201).json({ report: await reportView({ ...r, area: area.name }) });
   });
 
+  /** Your dumping reports and their review status. */
   router.get("/reports/mine", auth, async (req, res) => {
     const rows = await db
       .select({ r: dumpingReports, area: areas.name })
@@ -85,6 +86,7 @@ export function communityRouter(ctx: AppContext) {
     res.json({ reports: await Promise.all(rows.map((x) => reportView({ ...x.r, area: x.area }))) });
   });
 
+  /** Admin: dumping reports, filterable by status. */
   router.get("/reports", ...admin, async (req, res) => {
     const { status } = z.object({ status: z.enum(["pending", "verified", "rejected"]).default("pending") }).parse(req.query);
     const rows = await db
@@ -122,6 +124,7 @@ export function communityRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- clean-up drives */
 
+  /** Upcoming and past clean-up drives, with whether you joined. */
   router.get("/drives", auth, async (req, res) => {
     const rows = await db
       .select({
@@ -154,6 +157,7 @@ export function communityRouter(ctx: AppContext) {
     });
   });
 
+  /** Sign up for a drive. */
   router.post("/drives/:id/join", auth, requireRole("household"), async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const [d] = await db.select().from(drives).where(eq(drives.id, id));
@@ -163,6 +167,7 @@ export function communityRouter(ctx: AppContext) {
     res.status(201).json({ joined: true });
   });
 
+  /** Leave a drive. */
   router.delete("/drives/:id/join", auth, requireRole("household"), async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const [d] = await db.select().from(drives).where(eq(drives.id, id));
@@ -172,6 +177,7 @@ export function communityRouter(ctx: AppContext) {
     res.json({ joined: false });
   });
 
+  /** Admin: plan a drive. */
   router.post("/drives", ...admin, async (req, res) => {
     const b = driveBody.parse(req.body);
     if (b.startsAt.getTime() < Date.now()) throw new HttpError(400, "The drive must start in the future", "past_start");
@@ -180,6 +186,7 @@ export function communityRouter(ctx: AppContext) {
     res.status(201).json({ drive: d });
   });
 
+  /** Admin: who signed up for a drive. */
   router.get("/drives/:id/participants", ...admin, async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const rows = await db

@@ -107,6 +107,7 @@ export function routesRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- admin */
 
+  /** Admin: a day's routes for an area, plus pickups that aren't on a route. */
   router.get("/", requireRole("admin"), async (req, res) => {
     const q = dayQuery.parse(req.query);
     const list = await loadRoutes(and(eq(routes.date, q.date), q.areaId ? eq(routes.areaId, q.areaId) : undefined));
@@ -196,6 +197,7 @@ export function routesRouter(ctx: AppContext) {
     });
   });
 
+  /** Admin: re-assign a route's collector or truck. */
   router.patch("/:id", requireRole("admin"), async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const { collectorId } = z.object({ collectorId: z.string().uuid().nullable() }).parse(req.body);
@@ -221,6 +223,7 @@ export function routesRouter(ctx: AppContext) {
 
   /* ---------------------------------------------------------------- collector */
 
+  /** Collector: your routes for a date. */
   router.get("/mine", requireRole("collector"), async (req, res) => {
     const { date } = z.object({ date: isoDate }).parse(req.query);
     res.json({ routes: await loadRoutes(and(eq(routes.date, date), eq(routes.collectorId, req.user!.id))) });
@@ -235,6 +238,7 @@ export function routesRouter(ctx: AppContext) {
     return r;
   };
 
+  /** Collector: start a route; its pickups become en route. */
   router.post("/:id/start", requireRole("collector", "admin"), async (req, res) => {
     const r = await ownRoute(req);
     await db.transaction(async (tx) => {

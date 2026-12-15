@@ -1,0 +1,3213 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WasteWise gateway API",
+    "version": "1.0.0",
+    "description": "Generated from the route files. Request and response bodies are validated with zod in the code; see docs/API.md."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Users and profile"
+    },
+    {
+      "name": "Areas"
+    },
+    {
+      "name": "Sorting Assistant (scans)"
+    },
+    {
+      "name": "Addresses"
+    },
+    {
+      "name": "Pickups and recurring schedules"
+    },
+    {
+      "name": "Routes (planning and collection)"
+    },
+    {
+      "name": "Vehicles"
+    },
+    {
+      "name": "Recycling hubs"
+    },
+    {
+      "name": "Rewards, wallet, leaderboard, challenges"
+    },
+    {
+      "name": "Rewards administration"
+    },
+    {
+      "name": "Community: dumping reports and drives"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Dashboards"
+    },
+    {
+      "name": "Analytics (admin)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Status of the gateway, the database and both downstream services (503 if the database is down).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "POST /api/auth/register: always creates a household account. Staff roles are granted by an admin.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with email and password; returns a JWT and the user.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "The signed-in user, with points balance and level.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "patch": {
+        "tags": [
+          "Users and profile"
+        ],
+        "summary": "Update your own name, area or notification settings.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/users/me/password": {
+      "post": {
+        "tags": [
+          "Users and profile"
+        ],
+        "summary": "Changing the password revokes every other session (token_version bump) and returns a fresh token.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Users and profile"
+        ],
+        "summary": "Admin: list and search users by role, area or text.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "patch": {
+        "tags": [
+          "Users and profile"
+        ],
+        "summary": "Role, area and activation changes. Deactivating or changing the role revokes the user's sessions.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/areas": {
+      "get": {
+        "tags": [
+          "Areas"
+        ],
+        "summary": "The city's collection areas (public; used on sign-up).",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/scans/guide": {
+      "get": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "Sorting guide (bin, tips, examples per category). Public: it's general advice.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/scans/model": {
+      "get": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "Which model is serving and how accurate it measured; shown on the page for honesty.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/scans": {
+      "post": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "POST /api/scans (multipart: image, optional lat/lng) Normalise image -> classify -> store image -> save scan + award points (one transaction).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "The signed-in user's scan history with filters.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/scans/{id}/feedback": {
+      "post": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "Confirm or correct a result. Stored for retraining; doesn't change points.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/scans/corrections.csv": {
+      "get": {
+        "tags": [
+          "Sorting Assistant (scans)"
+        ],
+        "summary": "Admin: corrections as CSV, to build a retraining set (signed image links valid 7 days).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/addresses": {
+      "get": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Your saved addresses.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Add an address with a map pin; the collection area is assigned from the pin.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/addresses/{id}": {
+      "patch": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Edit an address; moving the pin re-assigns the area of its scheduled pickups.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Addresses"
+        ],
+        "summary": "Only unused addresses can be deleted; pickups keep a reference to where they happened.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/slots": {
+      "get": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Open places per date and slot for an address's area, from today through the booking window.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups": {
+      "post": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Book a one-off pickup.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "The household's pickups: upcoming (soonest first) or past (latest first).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Cancel your pickup (before the slot's cut-off).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/{id}/reschedule": {
+      "post": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Move your pickup to another open slot (before the cut-off).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/schedules": {
+      "get": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Your recurring pickups.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Create a recurring pickup; occurrences for the next few weeks are booked right away.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/schedules/{id}": {
+      "delete": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Stop a recurring pickup and cancel its upcoming occurrences that can still be cancelled.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/pickups/day": {
+      "get": {
+        "tags": [
+          "Pickups and recurring schedules"
+        ],
+        "summary": "Staff: a day's pickups with map coordinates.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin",
+          "collector"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes": {
+      "get": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Admin: a day's routes for an area, plus pickups that aren't on a route.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/plan": {
+      "post": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Plan (or re-plan) a day's routes for an area. Replaces routes still in \"planned\" state; refuses once a route of that day has started. Runs in one transaction under an advisory lock, so two admins planning the same day can't create duplicate routes.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/{id}": {
+      "patch": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Admin: re-assign a route's collector or truck.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/collectors": {
+      "get": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Active collectors (for the assign dropdown).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/mine": {
+      "get": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Collector: your routes for a date.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "collector"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/{id}/start": {
+      "post": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Collector: start a route; its pickups become en route.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "collector",
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/routes/{id}/stops/{stopId}": {
+      "post": {
+        "tags": [
+          "Routes (planning and collection)"
+        ],
+        "summary": "Record a stop: collected (with weight and whether sorting was right) or missed. Collected pickups earn the household points; a correctly sorted pickup earns a bonus, and a referred household's first collected pickup rewards whoever referred them. The last stop completes the route.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "collector",
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Admin: trucks with capacity, area, accepted waste types and shift.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Admin: add a truck.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/vehicles/{id}": {
+      "patch": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Admin: edit or deactivate a truck.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs": {
+      "get": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "GET /api/hubs: active hubs, filtered by material, search text and open-now, nearest first when a location is given.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "Admin: add a hub (materials, weekly hours, map pin).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/visits/today": {
+      "get": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "Hubs the signed-in user already checked in at today.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/{id}/check-in": {
+      "post": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "POST /api/hubs/:id/check-in with either the phone's location (must be within 100 m, and precise enough) or the code from the hub's QR poster. One check-in per hub per day; the hub must be open. Points follow the hub_visit rule (15 points, max 3 per day by default).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/admin/all": {
+      "get": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "Admin: all hubs, including inactive ones, with check-ins in the last 30 days.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/{id}": {
+      "patch": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "Admin: edit a hub.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/{id}/qr": {
+      "get": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "The hub's QR poster: an SVG linking to the web app's check-in page.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/hubs/{id}/qr/rotate": {
+      "post": {
+        "tags": [
+          "Recycling hubs"
+        ],
+        "summary": "New QR secret, e.g. if a photo of the poster was shared online. Old posters stop working.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/me": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Everything the rewards page needs in one call.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/ledger": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Your points history (every entry with its balance after).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/leaderboard": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Earned points (spending excluded) by households in the period; top 20 plus the caller's own rank.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/catalog": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Rewards you can redeem, with whether you can afford them and why not.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/catalog/{id}/redeem": {
+      "post": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Atomic redemption: locks the catalog row, checks active/expiry/level/stock, decrements stock, spends points and issues a coupon, all in one transaction. A client-generated requestId makes double-clicks safe.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/redemptions": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Your coupons.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/projects": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Community projects you can donate points to.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/projects/{id}/donate": {
+      "post": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Donate points to a project. Capped at what the project still needs; the goal counter updates in the same transaction.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/challenges": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Running challenges with your progress (settles completed ones).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/challenges/{id}/join": {
+      "post": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Join a challenge.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/referrals": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Your referral code and the people who joined with it.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/certificates": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Your certificates (badges and levels).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/rewards/certificates/verify/{verificationId}": {
+      "get": {
+        "tags": [
+          "Rewards, wallet, leaderboard, challenges"
+        ],
+        "summary": "Public: anyone can check a certificate by its verification ID. Shows only what's printed on it.",
+        "parameters": [
+          {
+            "name": "verificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/rules": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Point rules: points per action and daily limits.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/rules/{trigger}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Change a point rule.",
+        "parameters": [
+          {
+            "name": "trigger",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/levels": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Levels and their thresholds.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Add a level.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/levels/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Edit a level.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/badges": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Badges and their criteria.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Add a badge.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/badges/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Edit a badge.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/catalog": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "The rewards catalog, including hidden items.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Add a reward.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/catalog/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Edit a reward's cost, stock or visibility.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/redemptions": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "All redemptions, filterable by status.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/redemptions/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Mark a coupon used, or cancel it with a points refund.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/projects": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Community projects.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Add a community project.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/projects/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Edit a project.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/challenges": {
+      "get": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Challenges.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Add a challenge.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/challenges/{id}": {
+      "patch": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Edit a challenge.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/admin/rewards/points/adjust": {
+      "post": {
+        "tags": [
+          "Rewards administration"
+        ],
+        "summary": "Adjust a user's points with a reason (recorded in the ledger).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/reports": {
+      "post": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Report illegal dumping: location, description, optional photo. Points come only after an admin verifies it.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Admin: dumping reports, filterable by status.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/reports/mine": {
+      "get": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Your dumping reports and their review status.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/reports/{id}/review": {
+      "post": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Review queue: verifying awards the reporter (dumping_report_verified); either decision notifies them.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/drives": {
+      "get": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Upcoming and past clean-up drives, with whether you joined.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Admin: plan a drive.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/drives/{id}/join": {
+      "post": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Sign up for a drive.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Leave a drive.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/drives/{id}/participants": {
+      "get": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "Admin: who signed up for a drive.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/community/drives/{id}/attendance": {
+      "post": {
+        "tags": [
+          "Community: dumping reports and drives"
+        ],
+        "summary": "After the drive: mark who came. Each attendee gets the drive_joined reward once.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Your notifications, newest first, with the unread count.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark all your notifications read.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark one notification read.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "any signed-in user"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/dashboard/me": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "summary": "Household: 12 weeks of activity, upcoming pickups, sorting accuracy, this month's rank.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "household"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/dashboard/collector": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "summary": "Collector: today's work and the last 30 days.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "collector"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/analytics/overview": {
+      "get": {
+        "tags": [
+          "Analytics (admin)"
+        ],
+        "summary": "KPIs (with the previous period), daily series, per-area table, route and scan quality for a date range and area.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/analytics/heatmap": {
+      "get": {
+        "tags": [
+          "Analytics (admin)"
+        ],
+        "summary": "Pickup density on a grid, all or missed only.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/analytics/alerts": {
+      "get": {
+        "tags": [
+          "Analytics (admin)"
+        ],
+        "summary": "Things that need attention, with a recommendation and link.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    },
+    "/api/analytics/export/{dataset}": {
+      "get": {
+        "tags": [
+          "Analytics (admin)"
+        ],
+        "summary": "CSV export: pickups, routes, scans, hub-visits or points (IDs only).",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Role not allowed"
+          }
+        }
+      }
+    }
+  }
+}

@@ -67,6 +67,7 @@ test("checks in at a hub from its QR poster, once per day", async ({ page }) => 
   await page.goto(hub.qrPath);
   await page.getByRole("button", { name: "Check in at this hub" }).click();
   await expect(page.getByRole("alert")).toContainText(/already/i);
+  await hub.hide();
 });
 
 test("the Rewards page shows the balance and the history behind it", async ({ page }) => {
@@ -81,4 +82,5 @@ test("the Rewards page shows the balance and the history behind it", async ({ pa
   const history = page.getByRole("table").filter({ hasText: "Balance" });
   await expect(history.getByRole("row")).toHaveCount(2); // header + the check-in
   await expect(history).toContainText("15");
+  await hub.hide();
 });

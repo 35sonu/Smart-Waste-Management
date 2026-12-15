@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import time
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field, model_validator
 
+from app.security import require_service_token
 from app.solver import Params, Point, Stop, Vehicle, solve
 
 app = FastAPI(title="WasteWise Route Optimizer", version="0.2.0")
@@ -68,7 +69,7 @@ def health() -> dict:
     return {"status": "ok", "service": "route-optimizer"}
 
 
-@app.post("/optimize")
+@app.post("/optimize", dependencies=[Depends(require_service_token)])
 def optimize(body: OptimizeIn) -> dict:
     started = time.perf_counter()
     result = solve(

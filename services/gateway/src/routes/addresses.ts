@@ -50,10 +50,12 @@ export function addressesRouter(ctx: AppContext) {
       .where(eq(addresses.userId, userId))
       .orderBy(desc(addresses.isDefault), asc(addresses.createdAt));
 
+  /** Your saved addresses. */
   router.get("/", async (req, res) => {
     res.json({ addresses: await list(req.user!.id) });
   });
 
+  /** Add an address with a map pin; the collection area is assigned from the pin. */
   router.post("/", async (req, res) => {
     const b = body.parse(req.body);
     const userId = req.user!.id;
@@ -73,6 +75,7 @@ export function addressesRouter(ctx: AppContext) {
     res.status(201).json({ address: all.find((a) => a.id === id), addresses: all });
   });
 
+  /** Edit an address; moving the pin re-assigns the area of its scheduled pickups. */
   router.patch("/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = body.partial().refine((x) => Object.keys(x).length > 0, "Nothing to update").parse(req.body);

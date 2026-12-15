@@ -411,7 +411,7 @@ async function main() {
     if (!process.argv.includes("--no-routes")) {
       try {
         console.log(`Planning past days with the route optimizer at ${config.ROUTE_OPTIMIZER_URL} ...`);
-        console.log("Route history:", await seedPastRoutes(db, new HttpRouteOptimizer(config.ROUTE_OPTIMIZER_URL, 30_000), config.APP_TIMEZONE));
+        console.log("Route history:", await seedPastRoutes(db, new HttpRouteOptimizer(config.ROUTE_OPTIMIZER_URL, 30_000, config.SERVICE_TOKEN), config.APP_TIMEZONE));
       } catch (e) {
         console.warn(`Skipped route history: ${(e as Error).message}. Start the route optimizer and run "npm run db:seed:routes" to add it.`);
       }

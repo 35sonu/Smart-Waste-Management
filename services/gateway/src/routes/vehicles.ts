@@ -23,6 +23,7 @@ export function vehiclesRouter(ctx: AppContext) {
   const router = Router();
   router.use(requireAuth(ctx), requireRole("admin"));
 
+  /** Admin: trucks with capacity, area, accepted waste types and shift. */
   router.get("/", async (_req, res) => {
     const rows = await db
       .select({
@@ -41,6 +42,7 @@ export function vehiclesRouter(ctx: AppContext) {
     res.json({ vehicles: rows.map((v) => ({ ...v, area: v.area?.id ? v.area : null })) });
   });
 
+  /** Admin: add a truck. */
   router.post("/", async (req, res) => {
     const b = body.parse(req.body);
     const [dup] = await db.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.code, b.code));
@@ -49,6 +51,7 @@ export function vehiclesRouter(ctx: AppContext) {
     res.status(201).json({ vehicle: row });
   });
 
+  /** Admin: edit or deactivate a truck. */
   router.patch("/:id", async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const b = body.partial().refine((x) => Object.keys(x).length > 0, "Nothing to update").parse(req.body);

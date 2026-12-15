@@ -81,6 +81,7 @@ export function authRouter(deps: AppDeps) {
     res.status(201).json({ token: issue(user), user: await publicUser(deps, user.id) });
   });
 
+  /** Sign in with email and password; returns a JWT and the user. */
   router.post("/login", limiter, async (req, res) => {
     const { email, password } = loginBody.parse(req.body);
     const [user] = await db
@@ -93,6 +94,7 @@ export function authRouter(deps: AppDeps) {
     res.json({ token: issue(user), user: await publicUser(deps, user.id) });
   });
 
+  /** The signed-in user, with points balance and level. */
   router.get("/me", requireAuth(deps), async (req, res) => {
     res.json({ user: await publicUser(deps, req.user!.id) });
   });

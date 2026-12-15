@@ -164,6 +164,7 @@ export function hubsRouter(ctx: AppContext) {
   /* ---------------------------------------------------------------- admin */
   const admin = [auth, requireRole("admin")];
 
+  /** Admin: all hubs, including inactive ones, with check-ins in the last 30 days. */
   router.get("/admin/all", ...admin, async (_req, res) => {
     const rows = await db
       .select({
@@ -190,6 +191,7 @@ export function hubsRouter(ctx: AppContext) {
     await tx.insert(hubMaterials).values([...new Set(materials)].map((category) => ({ hubId, category })));
   }
 
+  /** Admin: add a hub (materials, weekly hours, map pin). */
   router.post("/", ...admin, async (req, res) => {
     const { materials, ...b } = hubBody.parse(req.body);
     const id = await db.transaction(async (tx) => {
@@ -204,6 +206,7 @@ export function hubsRouter(ctx: AppContext) {
     res.status(201).json({ hub: view(h, materials) });
   });
 
+  /** Admin: edit a hub. */
   router.patch("/:id", ...admin, async (req, res) => {
     const id = z.string().uuid().parse(req.params.id);
     const { materials, ...b } = hubBody.partial().refine((x) => Object.keys(x).length > 0, "Nothing to update").parse(req.body);

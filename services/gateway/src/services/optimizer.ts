@@ -47,14 +47,19 @@ export class HttpRouteOptimizer implements RouteOptimizer {
   constructor(
     private baseUrl: string,
     private timeoutMs: number,
+    private token?: string,
   ) {}
+
+  private get auth(): Record<string, string> {
+    return this.token ? { "X-Service-Token": this.token } : {};
+  }
 
   async optimize(req: OptimizeRequest): Promise<OptimizeResponse> {
     let res: Response;
     try {
       res = await fetchWithRetry(`${this.baseUrl}/optimize`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...this.auth },
         body: JSON.stringify(req),
         timeoutMs: this.timeoutMs,
         retries: 1,

@@ -14,6 +14,7 @@ async function probe(url: string, timeoutMs = 3000) {
 /** GET /health: checks the database and both downstream services. */
 export function healthRouter({ config, db }: AppDeps) {
   const router = Router();
+  /** Status of the gateway, the database and both downstream services (503 if the database is down). */
   router.get("/health", async (_req, res) => {
     const started = Date.now();
     const dbStatus = await db
