@@ -126,6 +126,8 @@ export const pickupSchedules = pgTable("pickup_schedules", {
   frequency: frequency("frequency").notNull(),
   startDate: date("start_date").notNull(),
   endDate: date("end_date"),
+  /** Occurrences up to this date have been created. The job only adds later dates, so cancelled or moved ones never come back. */
+  materialisedThrough: date("materialised_through"),
   active: boolean("active").notNull().default(true),
   isSeed: isSeed(),
   createdAt: createdAt(),

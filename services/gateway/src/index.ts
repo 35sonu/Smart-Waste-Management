@@ -4,6 +4,7 @@ import { loadConfig } from "./config.js";
 import { createDb } from "./db/client.js";
 import { runMigrations } from "./db/migrate.js";
 import { ensureReferenceData } from "./db/reference.js";
+import { runSchedulingJob } from "./services/scheduling.js";
 
 async function main() {
   const config = loadConfig(); // throws (and exits) without a valid JWT_SECRET / DATABASE_URL
@@ -17,6 +18,15 @@ async function main() {
 
   const app = createApp({ config, db, logger });
   const server = app.listen(config.PORT, () => logger.info(`gateway listening on :${config.PORT}`));
+
+  // Recurring pickups + day-before reminders. Idempotent, so running it on every instance/restart is safe.
+  const job = () =>
+    runSchedulingJob(db, config.APP_TIMEZONE)
+      .then((r) => logger.info(r, "scheduling job done"))
+      .catch((err) => logger.error({ err }, "scheduling job failed"));
+  void job();
+  const timer = setInterval(job, 3 * 3_600_000);
+  timer.unref();
 
   const shutdown = () => {
     logger.info("shutting down");

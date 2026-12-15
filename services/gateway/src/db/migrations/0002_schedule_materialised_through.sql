@@ -1,0 +1,1 @@
+ALTER TABLE "pickup_schedules" ADD COLUMN "materialised_through" date;

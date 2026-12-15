@@ -13,6 +13,7 @@ import crypto from "node:crypto";
 import { createDb, type Db } from "../db/client.js";
 import { runMigrations } from "../db/migrate.js";
 import { ensureReferenceData } from "../db/reference.js";
+import { occurrences } from "../services/scheduling.js";
 import * as t from "../db/schema.js";
 import { CATALOG, DEPOTS, FIRST_NAMES, HUBS, LAST_NAMES, PROJECTS, STREETS } from "./data.js";
 
@@ -130,7 +131,8 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
     .values(
       scheduled.map((u) => ({
         userId: u.id, addressId: addressOf[u.id].id, categories: ["plastic", "paper", "organic"] as Category[], slot: pick(t.timeSlot.enumValues),
-        frequency: u === demoHousehold ? ("weekly" as const) : pick(t.frequency.enumValues), startDate: iso(addDays(today, -28)), isSeed: true,
+        frequency: u === demoHousehold ? ("weekly" as const) : pick(t.frequency.enumValues), startDate: iso(addDays(today, -28)),
+        materialisedThrough: iso(addDays(today, 14)), isSeed: true,
       })),
     )
     .returning();
@@ -142,11 +144,13 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
   for (const u of households) {
     const addr = addressOf[u.id];
     const sched = scheduleOf[u.id];
-    const step = sched ? { weekly: 7, biweekly: 14, monthly: 28 }[sched.frequency] : 7;
-    let d = addDays(today, -28 + Math.floor(rand() * 7));
-    while (d <= addDays(today, 14)) {
+    // Recurring households get exactly the dates the scheduler would create; others book ad hoc about weekly.
+    const dates = sched
+      ? occurrences(sched, iso(addDays(today, -28)), iso(addDays(today, 14))).map((x) => new Date(`${x}T00:00:00Z`))
+      : Array.from({ length: 7 }, (_, k) => addDays(today, -28 + Math.floor(rand() * 7) + k * 7)).filter((x) => x <= addDays(today, 14));
+    for (const d of dates) {
       if (sched || chance(0.6)) {
-        const past = d < today;
+        const past = iso(d) < iso(today);
         const cats = sched ? sched.categories : [...new Set([pick(CATEGORIES), pick(CATEGORIES)])];
         const est = Math.round(between(2, 12) * 10) / 10;
         const status = past ? weighted({ completed: 85, missed: 8, cancelled: 7 }) : "scheduled";
@@ -158,7 +162,6 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
           completedAt: status === "completed" ? new Date(d.getTime() + 10 * 3600_000) : null, isSeed: true,
         });
       }
-      d = addDays(d, step);
     }
   }
   const pickups = await db.insert(t.pickups).values(pickupRows).returning();

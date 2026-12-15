@@ -11,9 +11,11 @@ import type { Db } from "./db/client.js";
 import { HttpError } from "./lib/http.js";
 import { createStorage, type Storage } from "./lib/storage.js";
 import { areasRouter } from "./routes/areas.js";
+import { addressesRouter } from "./routes/addresses.js";
 import { authRouter } from "./routes/auth.js";
 import { filesRouter } from "./routes/files.js";
 import { healthRouter } from "./routes/health.js";
+import { pickupsRouter } from "./routes/pickups.js";
 import { scansRouter } from "./routes/scans.js";
 import { usersRouter } from "./routes/users.js";
 import { HttpClassifier, type Classifier } from "./services/classifier.js";
@@ -58,6 +60,8 @@ export function createApp(input: AppDeps) {
   app.use("/api/users", usersRouter(deps));
   app.use("/api/areas", areasRouter(deps));
   app.use("/api/scans", scansRouter(deps));
+  app.use("/api/addresses", addressesRouter(deps));
+  app.use("/api/pickups", pickupsRouter(deps));
   app.use("/api/files", filesRouter(deps));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
