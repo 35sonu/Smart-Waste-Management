@@ -8,17 +8,20 @@ import { Button } from "./ui";
 /** Navigation by role. Later phases add Schedule, Sorting, Hubs, Rewards, Route and dashboards here. */
 const NAV: { to: string; label: string; roles: Role[] }[] = [
   { to: "/schedule", label: "Pickups", roles: ["household"] },
+  { to: "/hubs", label: "Hubs", roles: ["household", "collector", "admin"] },
   { to: "/sort", label: "Sorting Assistant", roles: ["household", "collector", "admin"] },
   { to: "/profile", label: "Profile", roles: ["household", "collector", "admin"] },
   { to: "/collector", label: "My route", roles: ["collector"] },
   { to: "/admin/routes", label: "Routes", roles: ["admin"] },
+  { to: "/admin/hubs", label: "Manage hubs", roles: ["admin"] },
   { to: "/admin/users", label: "Users", roles: ["admin"] },
 ];
 
 export default function Layout() {
   const { user, signOut } = useAuth();
   const { theme, toggle } = useTheme();
-  const links = user ? NAV.filter((n) => n.roles.includes(user.role)) : [];
+  // The hub map is public, so signed-out visitors see it too.
+  const links = user ? NAV.filter((n) => n.roles.includes(user.role)) : NAV.filter((n) => n.to === "/hubs");
 
   return (
     <div className="flex min-h-screen flex-col">

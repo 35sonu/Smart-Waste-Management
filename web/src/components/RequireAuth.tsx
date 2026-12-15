@@ -9,7 +9,7 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <Spinner />;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/forbidden" replace />;
   return <>{children}</>;
 }

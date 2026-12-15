@@ -48,6 +48,7 @@ services:
       ROUTE_OPTIMIZER_URL: http://route-optimizer:8002
       CORS_ORIGINS: http://localhost:8080,http://localhost:5173
       STORAGE_DRIVER: local
+      PUBLIC_WEB_URL: http://localhost:8080
     volumes:
       - uploads:/data/uploads
     depends_on:
