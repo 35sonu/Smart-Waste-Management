@@ -23,7 +23,7 @@ const schema = z.object({
   CLASSIFIER_URL: z.string().url().default("http://localhost:8001"),
   ROUTE_OPTIMIZER_URL: z.string().url().default("http://localhost:8002"),
   /** Shared secret sent to the classifier and route optimizer when they're on the public internet (e.g. Render free tier). */
-  SERVICE_TOKEN: z.string().min(16).optional().or(z.literal("").transform(() => undefined)),
+  SERVICE_TOKEN: z.string().min(16).optional(),
   DOWNSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   MIGRATE_ON_START: z
     .enum(["true", "false"])
@@ -55,7 +55,9 @@ const refined = schema.superRefine((c, ctx) => {
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = refined.safeParse(env);
+  // An empty value (e.g. "SUPABASE_URL=" straight from .env.example) means "not set": use the default.
+  const set = Object.fromEntries(Object.entries(env).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  const parsed = refined.safeParse(set);
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid configuration, refusing to start:\n${problems}`);

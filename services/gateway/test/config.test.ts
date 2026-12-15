@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 
@@ -23,4 +25,31 @@ describe("loadConfig", () => {
     expect(c.EMAIL_ENABLED).toBe(false);
     expect(c.CORS_ORIGINS).toContain("http://localhost:5173");
   });
+});
+
+/** Parses .env.example the way docker compose / dotenv would. */
+function exampleEnv(): Record<string, string> {
+  const text = fs.readFileSync(path.join(import.meta.dirname, "..", ".env.example"), "utf8");
+  return Object.fromEntries(
+    text
+      .split(/\r?\n/)
+      .filter((l) => /^[A-Z_]+=/.test(l))
+      .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+  );
+}
+
+it("starts from .env.example once JWT_SECRET is set (empty values fall back to defaults)", () => {
+  const c = loadConfig({ ...exampleEnv(), JWT_SECRET: "a".repeat(20) + "0123456789abcdefXYZ" });
+  expect(c.STORAGE_DRIVER).toBe("local");
+  expect(c.SUPABASE_URL).toBeUndefined();
+  expect(c.SERVICE_TOKEN).toBeUndefined();
+  expect(c.APP_TIMEZONE).toBe("Asia/Kolkata");
+});
+
+it("still refuses to start without a JWT secret, even when the line is present but empty", () => {
+  expect(() => loadConfig({ ...exampleEnv(), JWT_SECRET: "" })).toThrow(/JWT_SECRET/);
+});
+
+it("still checks Supabase settings when Supabase storage is chosen", () => {
+  expect(() => loadConfig({ ...exampleEnv(), JWT_SECRET: "b".repeat(40), STORAGE_DRIVER: "supabase" })).toThrow(/SUPABASE/);
 });
