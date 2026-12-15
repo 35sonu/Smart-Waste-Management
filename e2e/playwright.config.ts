@@ -13,7 +13,8 @@ export default defineConfig({
   fullyParallel: false, // one shared database; keeps route planning and leaderboards predictable
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // "github" turns failures into annotations on the CI run.
+  reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : [["list"]],
   globalSetup: "./global-setup.ts",
   use: {
     baseURL: process.env.E2E_WEB_URL ?? "http://localhost:8080",
