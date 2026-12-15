@@ -1,7 +1,9 @@
 import { Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
+import AdminRoutes from "./pages/AdminRoutes";
 import AdminUsers from "./pages/AdminUsers";
+import CollectorRoute from "./pages/CollectorRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import { MessagePage } from "./pages/Message";
@@ -40,6 +42,22 @@ export default function App() {
           element={
             <RequireAuth>
               <Profile />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="collector"
+          element={
+            <RequireAuth roles={["collector"]}>
+              <CollectorRoute />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="admin/routes"
+          element={
+            <RequireAuth roles={["admin"]}>
+              <AdminRoutes />
             </RequireAuth>
           }
         />

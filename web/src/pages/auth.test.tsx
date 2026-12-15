@@ -109,3 +109,22 @@ it("signs out when the gateway rejects a stored token", async () => {
   expect(await screen.findByText("login page")).toBeInTheDocument();
   await waitFor(() => expect(localStorage.getItem("ww_token")).toBeNull());
 });
+
+it("after signing in, doesn't send a user back to a page their role can't open", async () => {
+  const { default: Login } = await import("./Login");
+  mockApi((url) =>
+    url.endsWith("/api/auth/login") ? { body: { token: "t", user: demoUser("collector") } } : undefined,
+  );
+  renderAt(
+    { pathname: "/login", state: { from: "/admin/routes" } },
+    <>
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<p>home page</p>} />
+      <Route path="/admin/routes" element={<p>admin page</p>} />
+    </>,
+  );
+  await userEvent.type(screen.getByLabelText("Email"), "c@example.com");
+  await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(await screen.findByText("home page")).toBeInTheDocument();
+});

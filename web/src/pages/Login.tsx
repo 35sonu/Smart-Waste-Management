@@ -4,7 +4,16 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { Alert, Button, Card, Field } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import type { User } from "../lib/types";
+import type { Role, User } from "../lib/types";
+
+/** Role-restricted page prefixes (mirrors the RequireAuth roles in App.tsx). */
+const ROLE_PAGES: [string, Role[]][] = [
+  ["/admin", ["admin"]],
+  ["/collector", ["collector"]],
+  ["/schedule", ["household"]],
+];
+const canVisit = (path: string, role: Role) =>
+  ROLE_PAGES.every(([prefix, roles]) => !path.startsWith(prefix) || roles.includes(role));
 
 export default function Login() {
   const { user, signIn } = useAuth();
@@ -18,11 +27,12 @@ export default function Login() {
       api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: { email, password } }),
     onSuccess: ({ token, user }) => {
       signIn(token, user);
-      navigate(from, { replace: true });
+      // Return to the page that asked for sign-in, unless this account's role can't open it.
+      navigate(canVisit(from, user.role) ? from : "/", { replace: true });
     },
   });
 
-  if (user) return <Navigate to={from} replace />;
+  if (user) return <Navigate to={canVisit(from, user.role) ? from : "/"} replace />;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     login.mutate();

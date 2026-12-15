@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { MemoryRouter, Routes } from "react-router";
+import { MemoryRouter, Routes, type InitialEntry } from "react-router";
 import { vi } from "vitest";
 import { AuthProvider } from "./lib/auth";
 
@@ -21,7 +21,7 @@ export function mockApi(...handlers: Handler[]) {
   return fetchMock;
 }
 
-export function renderAt(path: string, routes: ReactElement) {
+export function renderAt(path: InitialEntry, routes: ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
