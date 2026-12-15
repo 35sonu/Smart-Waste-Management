@@ -88,7 +88,7 @@ curl https://wastewise-route-optimizer.onrender.com/health
   - the hub map
 - **End-to-end tests:** they can run against the live site. They create test users, hubs and rewards, then hide the hubs and rewards (the test users stay), so prefer a staging copy:
   ```powershell
-  $env:E2E_WEB_URL="https://wastewise-web.onrender.com"; $env:E2E_API_URL="https://wastewise-gateway.onrender.com"; $env:E2E_DEMO_PASSWORD="<seed password>"; npm test
+  $env:E2E_WEB_URL="https://wastewise-web-hkr9.onrender.com"; $env:E2E_API_URL="https://wastewise-gateway.onrender.com"; $env:E2E_DEMO_PASSWORD="<seed password>"; npm test
   ```
   Production has the normal sign-in limit (20 per 15 minutes per IP), which a full run exceeds. Run a single file, or wait between runs.
 

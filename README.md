@@ -6,7 +6,9 @@ Photograph an item and an AI model tells you which of six categories it is and w
 Waste image → Image processing → MobileNetV2 → Waste category → Collection planning → Smarter route
 ```
 
-**Live:** not deployed yet. See [docs/DEPLOY.md](docs/DEPLOY.md); this line will carry the real URLs.
+**Live:** https://wastewise-web-hkr9.onrender.com · API: https://wastewise-gateway.onrender.com ([health](https://wastewise-gateway.onrender.com/health))
+
+Hosted on Render's free plan with Supabase (Postgres + Storage). Services sleep after 15 minutes without visitors, so the first visit can take about a minute. How it's deployed: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 | | |
 |---|---|
