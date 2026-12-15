@@ -67,3 +67,37 @@ jobs:
         run: |
           cp services/gateway/.env.example services/gateway/.env
           docker compose build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [gateway, web, python]
+    timeout-minutes: 40
+    env:
+      SEED_DEMO_PASSWORD: ci-e2e-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: e2e/package-lock.json }
+      - name: Start the stack (with the e2e override)
+        run: |
+          cp services/gateway/.env.example services/gateway/.env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" services/gateway/.env
+          docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait
+      - name: Seed labelled demo data
+        run: docker compose exec -T -e NODE_ENV=development -e SEED_DEMO_PASSWORD gateway node dist/seed/index.js --reset --no-routes
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run typecheck
+      - name: Run end-to-end tests
+        working-directory: e2e
+        run: npm test
+        env: { E2E_DEMO_PASSWORD: "${{ env.SEED_DEMO_PASSWORD }}" }
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --tail 200 gateway classifier route-optimizer
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: e2e/playwright-report, retention-days: 7 }

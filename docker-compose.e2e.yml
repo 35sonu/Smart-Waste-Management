@@ -1,0 +1,7 @@
+# Overrides for end-to-end test runs only: a test run signs in far more often than a person would,
+# so the per-IP sign-in limit (20 per 15 minutes by default) is raised. Never use this in production.
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+services:
+  gateway:
+    environment:
+      AUTH_RATE_LIMIT: 1000
