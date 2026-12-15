@@ -8,6 +8,8 @@ import { Button } from "./ui";
 
 /** Navigation by role. */
 const NAV: { to: string; label: string; roles: Role[] }[] = [
+  { to: "/dashboard", label: "Dashboard", roles: ["household", "collector"] },
+  { to: "/admin/analytics", label: "Analytics", roles: ["admin"] },
   { to: "/schedule", label: "Pickups", roles: ["household"] },
   { to: "/hubs", label: "Hubs", roles: ["household", "collector", "admin"] },
   { to: "/sort", label: "Sorting Assistant", roles: ["household", "collector", "admin"] },

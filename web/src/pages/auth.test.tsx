@@ -18,13 +18,13 @@ it("signs in and stores the token", async () => {
     "/login",
     <>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<p>home page</p>} />
+      <Route path="/dashboard" element={<p>dashboard page</p>} />
     </>,
   );
   await userEvent.type(screen.getByLabelText("Email"), "asha@example.com");
   await userEvent.type(screen.getByLabelText("Password"), "greenCity9");
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-  expect(await screen.findByText("home page")).toBeInTheDocument();
+  expect(await screen.findByText("dashboard page")).toBeInTheDocument();
   expect(localStorage.getItem("ww_token")).toBe("tok-123");
   expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
     email: "asha@example.com",
@@ -119,12 +119,12 @@ it("after signing in, doesn't send a user back to a page their role can't open",
     { pathname: "/login", state: { from: "/admin/routes" } },
     <>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<p>home page</p>} />
+      <Route path="/dashboard" element={<p>dashboard page</p>} />
       <Route path="/admin/routes" element={<p>admin page</p>} />
     </>,
   );
   await userEvent.type(screen.getByLabelText("Email"), "c@example.com");
   await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
   await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
-  expect(await screen.findByText("home page")).toBeInTheDocument();
+  expect(await screen.findByText("dashboard page")).toBeInTheDocument();
 });

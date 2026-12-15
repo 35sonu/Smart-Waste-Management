@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import { RequireAuth } from "./components/RequireAuth";
+import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminHubs from "./pages/AdminHubs";
 import AdminRewards from "./pages/AdminRewards";
 import AdminRoutes from "./pages/AdminRoutes";
@@ -8,6 +9,7 @@ import AdminUsers from "./pages/AdminUsers";
 import CertificatePage from "./pages/CertificatePage";
 import CollectorRoute from "./pages/CollectorRoute";
 import Community from "./pages/Community";
+import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import HubCheckIn from "./pages/HubCheckIn";
 import Hubs from "./pages/Hubs";
@@ -124,6 +126,22 @@ export default function App() {
           element={
             <RequireAuth roles={["admin"]}>
               <AdminRewards />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="dashboard"
+          element={
+            <RequireAuth>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="admin/analytics"
+          element={
+            <RequireAuth roles={["admin"]}>
+              <AdminAnalytics />
             </RequireAuth>
           }
         />

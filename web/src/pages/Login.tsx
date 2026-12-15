@@ -22,7 +22,7 @@ const canVisit = (path: string, role: Role) =>
 export default function Login() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -32,11 +32,11 @@ export default function Login() {
     onSuccess: ({ token, user }) => {
       signIn(token, user);
       // Return to the page that asked for sign-in, unless this account's role can't open it.
-      navigate(canVisit(from, user.role) ? from : "/", { replace: true });
+      navigate(canVisit(from, user.role) ? from : "/dashboard", { replace: true });
     },
   });
 
-  if (user) return <Navigate to={canVisit(from, user.role) ? from : "/"} replace />;
+  if (user) return <Navigate to={canVisit(from, user.role) ? from : "/dashboard"} replace />;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     login.mutate();
