@@ -12,6 +12,10 @@ import { HttpError } from "./lib/http.js";
 import { createStorage, type Storage } from "./lib/storage.js";
 import { areasRouter } from "./routes/areas.js";
 import { addressesRouter } from "./routes/addresses.js";
+import { adminRewardsRouter } from "./routes/adminRewards.js";
+import { communityRouter } from "./routes/community.js";
+import { notificationsRouter } from "./routes/notifications.js";
+import { rewardsRouter } from "./routes/rewards.js";
 import { authRouter } from "./routes/auth.js";
 import { filesRouter } from "./routes/files.js";
 import { healthRouter } from "./routes/health.js";
@@ -71,6 +75,10 @@ export function createApp(input: AppDeps) {
   app.use("/api/routes", routesRouter(deps));
   app.use("/api/vehicles", vehiclesRouter(deps));
   app.use("/api/hubs", hubsRouter(deps));
+  app.use("/api/rewards", rewardsRouter(deps));
+  app.use("/api/admin/rewards", adminRewardsRouter(deps));
+  app.use("/api/community", communityRouter(deps));
+  app.use("/api/notifications", notificationsRouter(deps));
   app.use("/api/files", filesRouter(deps));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));

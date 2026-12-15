@@ -98,7 +98,7 @@ export function hubsRouter(ctx: AppContext) {
     const q = listQuery.parse(req.query);
     const filters: SQL[] = [eq(hubs.active, true)];
     if (q.q) filters.push(or(ilike(hubs.name, `%${q.q}%`), ilike(hubs.address, `%${q.q}%`))!);
-    if (q.category) filters.push(sql`exists (select 1 from ${hubMaterials} m where m.hub_id = ${hubs.id} and m.category = ${q.category})`);
+    if (q.category) filters.push(sql`exists (select 1 from ${hubMaterials} m where m.hub_id = "hubs"."id" and m.category = ${q.category})`);
     const rows = await db.select().from(hubs).where(and(...filters)).orderBy(asc(hubs.name));
     const mats = await materialsOf(rows.map((r) => r.id));
     const from = q.lat !== undefined && q.lng !== undefined ? { lat: q.lat, lng: q.lng } : undefined;
@@ -169,7 +169,7 @@ export function hubsRouter(ctx: AppContext) {
       .select({
         hub: hubs,
         area: { id: areas.id, name: areas.name },
-        visits30d: sql<number>`(select count(*)::int from ${hubVisits} v where v.hub_id = ${hubs.id} and v.visit_date >= current_date - 30)`,
+        visits30d: sql<number>`(select count(*)::int from ${hubVisits} v where v.hub_id = "hubs"."id" and v.visit_date >= current_date - 30)`,
       })
       .from(hubs)
       .leftJoin(areas, eq(areas.id, hubs.areaId))
