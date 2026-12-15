@@ -40,7 +40,7 @@ function ModelBanner() {
       </Alert>
     );
   return (
-    <p className="text-xs text-slate-500">
+    <p className="text-xs text-slate-600 dark:text-slate-400">
       Model {model.data.model_version}
       {model.data.test_accuracy != null && ` · ${pct(model.data.test_accuracy)} accurate on held-out test photos`}
     </p>
@@ -93,7 +93,7 @@ export default function Sort() {
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <ScanSearch className="h-6 w-6 text-eco-600" /> Sorting Assistant
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Photograph an item to see which bin it goes in, how to prepare it, and where to drop it off.
         </p>
         <ModelBanner />

@@ -133,9 +133,9 @@ it("rewards page shows balance, level progress, badges and redeems with a coupon
   );
   expect(screen.getByText("450")).toBeInTheDocument();
   expect(screen.getByText("2 / 5")).toBeInTheDocument();
-  expect(await screen.findByRole("button", { name: "Redeem Hero kit" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Redeem Hero kit" })).toHaveTextContent("Needs a higher level");
-  await userEvent.click(screen.getByRole("button", { name: "Redeem Metro day pass" }));
+  expect(await screen.findByRole("button", { name: /: Hero kit$/ })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /: Hero kit$/ })).toHaveTextContent("Needs a higher level");
+  await userEvent.click(screen.getByRole("button", { name: "Redeem: Metro day pass" }));
   expect(await screen.findByText("WW-ABCDEFGH23")).toBeInTheDocument();
   const call = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/redeem"));
   expect(JSON.parse(String(call?.[1]?.body)).requestId).toMatch(/^[0-9a-f-]{36}$/);

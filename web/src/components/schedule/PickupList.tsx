@@ -50,21 +50,21 @@ function PickupRow({ p }: { p: Pickup }) {
           <div className="space-y-1">
             <p className="font-semibold">
               {formatDay(p.date, { weekday: "long", day: "numeric", month: "long" })} · {SLOT_LABEL[p.slot]}{" "}
-              <span className="font-normal text-slate-500">({SLOT_HOURS[p.slot]})</span>
+              <span className="font-normal text-slate-600 dark:text-slate-400">({SLOT_HOURS[p.slot]})</span>
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               {p.address.label}: {p.address.line1}
             </p>
             <p className="text-sm">
               {p.categories.map((c) => CATEGORY_LABEL[c]).join(", ")} · ~{p.actualWeightKg ?? p.estWeightKg} kg
-              {p.notes && <span className="text-slate-500"> · “{p.notes}”</span>}
+              {p.notes && <span className="text-slate-600 dark:text-slate-400"> · “{p.notes}”</span>}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[p.status]}`}>
                 {STATUS_LABEL[p.status]}
               </span>
               {p.scheduleId && (
-                <span className="flex items-center gap-1 text-xs text-slate-500">
+                <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
                   <Repeat className="h-3 w-3" /> recurring
                 </span>
               )}
@@ -147,7 +147,7 @@ export function PickupList() {
                 setWhen(w);
                 setPage(1);
               }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${when === w ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-500"}`}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${when === w ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-600 dark:text-slate-400"}`}
             >
               {w === "upcoming" ? "Upcoming" : "History"}
             </button>
@@ -213,7 +213,7 @@ export function ScheduleList() {
                 <p className="font-semibold">
                   {FREQUENCY_LABEL[s.frequency]}, {SLOT_LABEL[s.slot].toLowerCase()}
                 </p>
-                <p className="text-slate-500">
+                <p className="text-slate-600 dark:text-slate-400">
                   {s.address.label} · {s.categories.map((c) => CATEGORY_LABEL[c]).join(", ")}
                 </p>
                 <p>Next: {s.nextDate ? formatDay(s.nextDate) : "none booked yet"}</p>

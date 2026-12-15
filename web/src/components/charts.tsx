@@ -107,7 +107,7 @@ export function ChartCard({
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{title}</h3>
-          {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-slate-600 dark:text-slate-400">{subtitle}</p>}
         </div>
         <div
           className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700"
@@ -120,7 +120,7 @@ export function ChartCard({
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`rounded-md px-2 py-0.5 capitalize ${view === v ? "bg-slate-100 font-medium dark:bg-slate-800" : "text-slate-500"}`}
+              className={`rounded-md px-2 py-0.5 capitalize ${view === v ? "bg-slate-100 font-medium dark:bg-slate-800" : "text-slate-600 dark:text-slate-400"}`}
             >
               {v}
             </button>
@@ -128,7 +128,7 @@ export function ChartCard({
         </div>
       </div>
       {empty ? (
-        <p className="py-10 text-center text-sm text-slate-500">No data for this period.</p>
+        <p className="py-10 text-center text-sm text-slate-600 dark:text-slate-400">No data for this period.</p>
       ) : view === "chart" ? (
         <>
           {series && (
@@ -141,7 +141,7 @@ export function ChartCard({
       ) : (
         <div className="max-h-56 overflow-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-white text-left text-xs text-slate-500 dark:bg-slate-900">
+            <thead className="sticky top-0 bg-white text-left text-xs text-slate-600 dark:text-slate-400 dark:bg-slate-900">
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} className="py-1 pr-3 font-medium">
@@ -168,7 +168,7 @@ export function ChartCard({
           </table>
         </div>
       )}
-      {footer && <div className="mt-3 text-xs text-slate-500">{footer}</div>}
+      {footer && <div className="mt-3 text-xs text-slate-600 dark:text-slate-400">{footer}</div>}
     </section>
   );
 }
@@ -357,10 +357,10 @@ export function StatTile({
   }
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-xs text-slate-600 dark:text-slate-400">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       {(sub || change) && (
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
           {change}
           {change && sub ? " · " : ""}
           {sub}

@@ -36,7 +36,7 @@ export function Capture({ onImage, disabled }: { onImage: (file: Blob, name: str
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-500"}`}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-600 dark:text-slate-400"}`}
           >
             {m === "upload" ? <ImageUp className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
             {m === "upload" ? "Upload photo" : "Use camera"}
@@ -56,7 +56,7 @@ export function Capture({ onImage, disabled }: { onImage: (file: Blob, name: str
         >
           <ImageUp className="h-8 w-8 text-eco-600" />
           <span className="font-medium">Drop a photo here or click to choose</span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-600 dark:text-slate-400">
             JPEG, PNG or WebP, up to 5 MB. On a phone this can open the camera.
           </span>
           <input

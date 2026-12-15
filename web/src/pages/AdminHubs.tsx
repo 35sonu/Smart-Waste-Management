@@ -161,7 +161,9 @@ function QrPanel({ hub }: { hub: AdminHub }) {
     <div className="flex flex-wrap items-center gap-4">
       <img src={src} alt={`QR code for ${hub.name}`} className="h-40 w-40 rounded-lg bg-white p-1" />
       <div className="space-y-2 text-sm">
-        <p className="text-slate-500">Print this at the hub. Scanning it opens the check-in page.</p>
+        <p className="text-slate-600 dark:text-slate-400">
+          Print this at the hub. Scanning it opens the check-in page.
+        </p>
         <div className="flex flex-wrap gap-2">
           <a href={src} download={`${hub.name.replace(/[^\w-]+/g, "-")}-qr.svg`}>
             <Button variant="secondary">Download SVG</Button>
@@ -224,11 +226,11 @@ export default function AdminHubs() {
                         <span className="ml-1 rounded bg-slate-200 px-1.5 text-xs dark:bg-slate-800">inactive</span>
                       )}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
                       {h.address}
                       {h.area && ` · ${h.area.name}`} · {h.materials.map((m) => CATEGORY_LABEL[m]).join(", ")}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
                       {h.todaysHours ? `Today ${h.todaysHours}` : "Closed today"} · {h.visits30d} check-ins in 30 days
                     </p>
                   </div>

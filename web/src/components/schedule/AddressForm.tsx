@@ -69,7 +69,7 @@ export function AddressForm({ onDone, onCancel }: { onDone: (a: Address) => void
         <Suspense fallback={<Spinner label="Loading map…" />}>
           <MapPicker value={pin} onChange={setPin} />
         </Suspense>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           {pin ? `Pin at ${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}` : "No pin yet"}
         </p>
       </div>

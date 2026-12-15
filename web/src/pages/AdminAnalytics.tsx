@@ -117,7 +117,9 @@ function Alerts() {
     <Card className="p-5">
       <h2 className="mb-3 font-semibold">Alerts and recommendations</h2>
       {q.isLoading && <Spinner />}
-      {q.data?.length === 0 && <p className="text-sm text-slate-500">Nothing needs attention right now.</p>}
+      {q.data?.length === 0 && (
+        <p className="text-sm text-slate-600 dark:text-slate-400">Nothing needs attention right now.</p>
+      )}
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {q.data?.map((a) => {
           const s = SEVERITY[a.severity];
@@ -129,7 +131,7 @@ function Alerts() {
                   <span className={`mr-1.5 text-xs font-semibold uppercase ${s.cls}`}>{s.label}</span>
                   {a.title}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {a.detail} <span className="text-slate-700 dark:text-slate-300">{a.recommendation}</span>
                 </p>
               </div>
@@ -164,7 +166,7 @@ function Heatmap({ query }: { query: string }) {
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="font-semibold">Where pickups happen</h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             Pickup density on a ~400 m grid{q.data ? ` · ${fmt(q.data.total)} pickups` : ""}
           </p>
         </div>
@@ -216,7 +218,7 @@ function Exports({ query }: { query: string }) {
   return (
     <Card className="p-5">
       <h2 className="font-semibold">Export (CSV)</h2>
-      <p className="mb-3 text-xs text-slate-500">
+      <p className="mb-3 text-xs text-slate-600 dark:text-slate-400">
         For the selected period and area. IDs only: no names, emails or addresses.
       </p>
       {error && <Alert>{error}</Alert>}
@@ -254,7 +256,7 @@ export default function AdminAnalytics() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Analytics</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Computed live from pickups, routes, scans and check-ins
             {o ? ` · ${shortDate(o.range.from)} – ${shortDate(o.range.to)}` : ""}. Demo data is labelled in exports.
           </p>
@@ -271,7 +273,7 @@ export default function AdminAnalytics() {
                 role="tab"
                 aria-selected={days === p.days}
                 onClick={() => setDays(p.days)}
-                className={`rounded-lg px-3 py-1.5 text-sm ${days === p.days ? "bg-eco-600 text-white" : "text-slate-600 dark:text-slate-300"}`}
+                className={`rounded-lg px-3 py-1.5 text-sm ${days === p.days ? "bg-eco-700 text-white" : "text-slate-600 dark:text-slate-300"}`}
               >
                 {p.label}
               </button>
@@ -394,7 +396,7 @@ export default function AdminAnalytics() {
               <h3 className="mb-3 font-semibold">By area</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm tabular-nums">
-                  <thead className="text-left text-xs text-slate-500">
+                  <thead className="text-left text-xs text-slate-600 dark:text-slate-400">
                     <tr>
                       <th className="py-1 font-medium">Area</th>
                       <th className="py-1 text-right font-medium">Completed</th>
@@ -428,7 +430,7 @@ export default function AdminAnalytics() {
                 {Math.round(o.scans.threshold * 100)}% confidence · <strong>{pctText(o.scans.correctedPct)}</strong>{" "}
                 corrected by households
               </p>
-              <ul className="mt-2 space-y-1 text-xs text-slate-500">
+              <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-400">
                 {o.scans.byModel.map((m) => (
                   <li key={m.modelVersion}>
                     <code>{m.modelVersion}</code>: {fmt(m.total)} scans, {pctText(m.lowConfidencePct)} low-confidence

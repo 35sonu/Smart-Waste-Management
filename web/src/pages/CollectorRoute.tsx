@@ -44,7 +44,7 @@ function StopCard({ routeId, stop, next }: { routeId: string; stop: RouteStop; n
               {next && <span className="ml-2 text-xs font-medium text-eco-700 dark:text-eco-500">Next stop</span>}
             </p>
             <p className="text-sm">{stop.address.line1}</p>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               ETA {clock(stop.etaMin)} · {SLOT_LABEL[stop.pickup.slot]} slot ·{" "}
               {stop.pickup.categories.map((c) => CATEGORY_LABEL[c]).join(", ")} · ~{stop.pickup.estWeightKg} kg
             </p>
@@ -113,7 +113,7 @@ function RouteView({ route }: { route: Route }) {
           <p className="flex items-center gap-2 text-lg font-semibold">
             <Truck className="h-5 w-5" /> {route.vehicle.code} · {route.area.name}
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             {ROUTE_STATUS_LABEL[route.status]} · {route.progress.done}/{route.progress.total} stops done ·{" "}
             {route.distanceKm} km · about {Math.round(route.durationMin)} min
           </p>

@@ -108,18 +108,18 @@ export default function Profile() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Your profile</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Member since {new Date(user.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
         </p>
       </div>
       {user.role === "household" && (
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>
-            <p className="text-xs uppercase tracking-wide text-slate-500">Eco level</p>
+            <p className="text-xs uppercase tracking-wide text-slate-600 dark:text-slate-400">Eco level</p>
             <p className="mt-1 text-xl font-semibold text-eco-700 dark:text-eco-500">{user.level?.name ?? "—"}</p>
           </Card>
           <Card>
-            <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-500">
+            <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-600 dark:text-slate-400">
               <Flame className="h-3.5 w-3.5" /> Streak
             </p>
             <p className="mt-1 text-xl font-semibold">
@@ -127,7 +127,7 @@ export default function Profile() {
             </p>
           </Card>
           <Card>
-            <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-500">
+            <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-600 dark:text-slate-400">
               <Gift className="h-3.5 w-3.5" /> Invite friends
             </p>
             <div className="mt-1 flex items-center gap-2">

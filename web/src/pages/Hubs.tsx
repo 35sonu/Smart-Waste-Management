@@ -67,7 +67,7 @@ function HubCard({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <button className="text-left" onClick={onSelect}>
             <p className="font-semibold hover:underline">{hub.name}</p>
-            <p className="text-sm text-slate-500">{hub.address}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{hub.address}</p>
           </button>
           <div className="text-right text-sm">
             <span
@@ -166,7 +166,7 @@ export default function Hubs() {
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <Recycle className="h-6 w-6 text-eco-600" /> Recycling hubs
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Find a drop-off point that takes what you have. Check in when you visit to earn points.
         </p>
       </div>
@@ -221,7 +221,7 @@ export default function Hubs() {
             <HubMap hubs={list} me={me} selectedId={selectedId} onSelect={select} />
           </Suspense>
           <div className="space-y-2">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               {list.length} hub{list.length === 1 ? "" : "s"}
               {me ? ", nearest first" : ""}
             </p>

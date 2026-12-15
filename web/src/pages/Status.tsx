@@ -37,10 +37,10 @@ export default function Status() {
         </span>
         <div>
           <h1 className="text-2xl font-bold">WasteWise</h1>
-          <p className="text-sm text-slate-500">System status</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">System status</p>
         </div>
       </div>
-      {isLoading && <p className="text-slate-500">Checking services…</p>}
+      {isLoading && <p className="text-slate-600 dark:text-slate-400">Checking services…</p>}
       {error && <p className="text-red-600">Gateway unreachable: {(error as Error).message}</p>}
       {data && (
         <ul className="space-y-2">

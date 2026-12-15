@@ -34,7 +34,7 @@ export default function Leaderboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Leaderboard</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Households ranked by points earned in the period. Spending points doesn't lower your rank. Only first names
           and initials are shown.
         </p>
@@ -47,7 +47,7 @@ export default function Leaderboard() {
               role="tab"
               aria-selected={period === p.id}
               onClick={() => setPeriod(p.id)}
-              className={`rounded-lg px-3 py-1.5 text-sm ${period === p.id ? "bg-eco-600 text-white" : "text-slate-600 dark:text-slate-300"}`}
+              className={`rounded-lg px-3 py-1.5 text-sm ${period === p.id ? "bg-eco-700 text-white" : "text-slate-600 dark:text-slate-300"}`}
             >
               {p.label}
             </button>
@@ -78,7 +78,7 @@ export default function Leaderboard() {
             )}
           </p>
           {q.data.entries.length === 0 ? (
-            <p className="text-sm text-slate-500">Nobody has earned points in this period yet.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Nobody has earned points in this period yet.</p>
           ) : (
             <ol className="divide-y divide-slate-100 dark:divide-slate-800">
               {q.data.entries.map((e) => (
@@ -96,7 +96,7 @@ export default function Leaderboard() {
                   <span className="flex-1">
                     {e.name}
                     {e.isYou && " (you)"}
-                    <span className="block text-xs font-normal text-slate-500">
+                    <span className="block text-xs font-normal text-slate-600 dark:text-slate-400">
                       {[e.area, e.level].filter(Boolean).join(" · ")}
                     </span>
                   </span>

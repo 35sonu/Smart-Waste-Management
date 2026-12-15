@@ -57,7 +57,7 @@ export default function Home() {
           <Card key={title}>
             <Icon className="h-6 w-6 text-eco-600" />
             <h2 className="mt-3 font-semibold">{title}</h2>
-            <p className="mt-1 text-sm text-slate-500">{text}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{text}</p>
           </Card>
         ))}
       </section>

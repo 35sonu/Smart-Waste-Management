@@ -44,7 +44,8 @@ function Challenges() {
     onSuccess: () => refresh("challenges", "rewards", "notifications"),
   });
   if (q.isLoading) return <Spinner />;
-  if (!q.data?.length) return <p className="text-sm text-slate-500">No challenges are running right now.</p>;
+  if (!q.data?.length)
+    return <p className="text-sm text-slate-600 dark:text-slate-400">No challenges are running right now.</p>;
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {join.error && <Alert>{join.error.message}</Alert>}
@@ -55,7 +56,7 @@ function Challenges() {
             <span className="whitespace-nowrap text-sm font-semibold text-eco-700 dark:text-eco-500">+{c.points}</span>
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-300">{c.description}</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             Goal: {c.target} {METRIC_LABEL[c.metric]} · ends {formatDate(c.endsAt)} · {c.participants} joined
           </p>
           {c.joined ? (
@@ -95,7 +96,8 @@ function Projects() {
     },
   });
   if (q.isLoading) return <Spinner />;
-  if (!q.data?.length) return <p className="text-sm text-slate-500">No community projects right now.</p>;
+  if (!q.data?.length)
+    return <p className="text-sm text-slate-600 dark:text-slate-400">No community projects right now.</p>;
   return (
     <div className="space-y-3">
       {thanks && <Alert tone="success">{thanks}</Alert>}
@@ -107,12 +109,14 @@ function Projects() {
             <li key={p.id} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <p className="font-medium">
                 {p.title}
-                {p.isSeed && <span className="ml-1 text-xs font-normal text-slate-500">(demo)</span>}
+                {p.isSeed && (
+                  <span className="ml-1 text-xs font-normal text-slate-600 dark:text-slate-400">(demo)</span>
+                )}
               </p>
               <p className="text-sm text-slate-600 dark:text-slate-300">{p.description}</p>
               <div className="mt-3 space-y-1">
                 <Bar value={p.raisedPoints} max={p.goalPoints} label={`${p.title} funding`} />
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {p.raisedPoints} of {p.goalPoints} points · {p.donors} donor{p.donors === 1 ? "" : "s"}
                   {p.yours > 0 && ` · you gave ${p.yours}`}
                 </p>
@@ -166,7 +170,9 @@ function Drives() {
   return (
     <div className="space-y-3">
       {toggle.error && <Alert>{toggle.error.message}</Alert>}
-      {upcoming.length === 0 && <p className="text-sm text-slate-500">No upcoming drives. Check back soon.</p>}
+      {upcoming.length === 0 && (
+        <p className="text-sm text-slate-600 dark:text-slate-400">No upcoming drives. Check back soon.</p>
+      )}
       <ul className="space-y-3">
         {upcoming.map((d) => (
           <li
@@ -176,7 +182,7 @@ function Drives() {
             <div>
               <p className="font-medium">{d.title}</p>
               <p className="text-sm text-slate-600 dark:text-slate-300">{d.description}</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 {formatDate(d.startsAt, true)} · {d.area ?? "Delhi"} · {d.participants} going ·{" "}
                 <a
                   className="underline"
@@ -199,7 +205,7 @@ function Drives() {
         ))}
       </ul>
       {past.length > 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           Past drives: {past.map((d) => `${d.title}${d.attended ? " (attended)" : ""}`).join(" · ")}
         </p>
       )}
@@ -261,7 +267,9 @@ function ReportDumping() {
           <Button type="button" variant="secondary" onClick={useMyLocation}>
             Use my location
           </Button>
-          <span className="text-slate-500">{pin ? "Location set" : "Tap the map where the waste is"}</span>
+          <span className="text-slate-600 dark:text-slate-400">
+            {pin ? "Location set" : "Tap the map where the waste is"}
+          </span>
         </div>
         {locError && <Alert>{locError}</Alert>}
         <Field
@@ -282,7 +290,9 @@ function ReportDumping() {
             onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
             className="text-sm"
           />
-          <p className="text-xs text-slate-500">Location data inside the photo is removed before it's stored.</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Location data inside the photo is removed before it's stored.
+          </p>
         </div>
         <Button type="submit" disabled={!pin || description.trim().length < 10 || send.isPending}>
           <Megaphone className="h-4 w-4" /> {send.isPending ? "Sending…" : "Send report"}
@@ -291,7 +301,7 @@ function ReportDumping() {
       <div>
         <h3 className="mb-2 text-sm font-semibold">Your reports</h3>
         {!mine.data?.length ? (
-          <p className="text-sm text-slate-500">None yet.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">None yet.</p>
         ) : (
           <ul className="space-y-2 text-sm">
             {mine.data.map((r) => (
@@ -299,7 +309,7 @@ function ReportDumping() {
                 {r.photoUrl && <img src={assetUrl(r.photoUrl)} alt="" className="h-14 w-14 rounded-lg object-cover" />}
                 <div className="flex-1">
                   <p>{r.description}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     {formatDate(r.createdAt)} · {r.area ?? ""}
                   </p>
                 </div>
@@ -356,7 +366,7 @@ function Invite() {
           {referred.map((r) => (
             <li key={r.name + r.joinedAt}>
               {r.name} joined {formatDate(r.joinedAt)} ·{" "}
-              <span className="text-slate-500">
+              <span className="text-slate-600 dark:text-slate-400">
                 {r.status === "rewarded" ? "points earned" : "waiting for first pickup"}
               </span>
             </li>
@@ -381,7 +391,9 @@ export default function Community() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Community</h1>
-        <p className="text-sm text-slate-500">Challenges, projects, clean-up drives and keeping your street clean.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Challenges, projects, clean-up drives and keeping your street clean.
+        </p>
       </div>
       <Section icon={<Target className="h-4 w-4" />} title="Challenges">
         <Challenges />

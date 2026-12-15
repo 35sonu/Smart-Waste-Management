@@ -18,7 +18,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const variants: Record<Variant, string> = {
-  primary: "bg-eco-600 text-white hover:bg-eco-700 disabled:bg-eco-600/50",
+  primary: "bg-eco-700 text-white hover:bg-eco-800 disabled:bg-eco-700/50",
   secondary:
     "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800",
   ghost: "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
@@ -69,7 +69,7 @@ export function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="text-xs text-slate-500">{hint}</p>
+        hint && <p className="text-xs text-slate-600 dark:text-slate-400">{hint}</p>
       )}
     </div>
   );
@@ -107,7 +107,7 @@ export function Alert({ children, tone = "error" }: { children: ReactNode; tone?
 
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 py-8 text-sm text-slate-500" role="status">
+    <div className="flex items-center gap-2 py-8 text-sm text-slate-600 dark:text-slate-400" role="status">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-eco-600" />
       {label}
     </div>

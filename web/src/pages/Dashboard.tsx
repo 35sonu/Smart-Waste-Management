@@ -57,7 +57,9 @@ function HouseholdDashboard({ name }: { name: string }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Hi, {name.split(" ")[0]}</h1>
-        <p className="text-sm text-slate-500">Your recycling at a glance. Every number comes from what you've done.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Your recycling at a glance. Every number comes from what you've done.
+        </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
@@ -126,13 +128,13 @@ function HouseholdDashboard({ name }: { name: string }) {
             <CalendarClock className="h-4 w-4" /> Next pickups
           </h3>
           {d.upcoming.length === 0 ? (
-            <p className="text-sm text-slate-500">Nothing booked.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Nothing booked.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {d.upcoming.map((p) => (
                 <li key={p.id}>
                   <span className="font-medium">{formatDate(p.date)}</span> · {SLOT[p.slot] ?? p.slot}
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-slate-600 dark:text-slate-400">
                     {p.address} · {p.categories.map((c) => CATEGORY_LABEL[c] ?? c).join(", ")}
                   </span>
                 </li>
@@ -165,13 +167,13 @@ function HouseholdDashboard({ name }: { name: string }) {
             <MapPin className="h-4 w-4" /> Your challenges
           </h3>
           {joined.length === 0 ? (
-            <p className="text-sm text-slate-500">You're not in a running challenge.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">You're not in a running challenge.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {joined.map((c) => (
                 <li key={c.id}>
                   {c.title}
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-slate-600 dark:text-slate-400">
                     {c.progress} of {c.target} · +{c.points} pts · ends {formatDate(c.endsAt)}
                   </span>
                 </li>
@@ -205,7 +207,7 @@ function CollectorDashboard({ name }: { name: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Hi, {name.split(" ")[0]}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             {today.routes
               ? `Today: ${today.done} of ${today.stops} stops done${today.missed ? `, ${today.missed} missed` : ""} · ${fmt(today.km)} km planned`
               : "No route assigned for today."}
@@ -213,7 +215,7 @@ function CollectorDashboard({ name }: { name: string }) {
         </div>
         <Link
           to="/collector"
-          className="inline-flex items-center gap-1 rounded-xl bg-eco-600 px-4 py-2 text-sm font-medium text-white hover:bg-eco-700"
+          className="inline-flex items-center gap-1 rounded-xl bg-eco-700 px-4 py-2 text-sm font-medium text-white hover:bg-eco-800"
         >
           <Truck className="h-4 w-4" /> Open my route
         </Link>

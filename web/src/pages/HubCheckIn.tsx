@@ -27,7 +27,7 @@ export default function HubCheckIn() {
     <Card className="mx-auto max-w-md space-y-4 text-center">
       <QrCode className="mx-auto h-10 w-10 text-eco-600" />
       <h1 className="text-xl font-bold">{hub.name}</h1>
-      <p className="text-sm text-slate-500">{hub.address}</p>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{hub.address}</p>
       {check.data ? (
         <Alert tone="success">
           Checked in.{" "}

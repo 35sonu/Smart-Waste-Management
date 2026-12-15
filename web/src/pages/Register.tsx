@@ -33,7 +33,7 @@ export default function Register() {
   });
 
   // Also covers the moment right after sign-up, when the user is set before navigate() runs.
-  if (user) return <Navigate to="/profile" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
   const errors = fieldErrors(register.error);
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -44,7 +44,7 @@ export default function Register() {
     <div className="mx-auto max-w-md">
       <Card>
         <h1 className="mb-1 text-2xl font-bold">Create your account</h1>
-        <p className="mb-6 text-sm text-slate-500">Book pickups, sort smarter and earn rewards.</p>
+        <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">Book pickups, sort smarter and earn rewards.</p>
         <form onSubmit={submit} className="space-y-4" noValidate>
           {register.error && !Object.keys(errors).length && <Alert>{register.error.message}</Alert>}
           <Field
@@ -93,7 +93,7 @@ export default function Register() {
             {register.isPending ? "Creating account…" : "Create account"}
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
           Already have an account?{" "}
           <Link to="/login" className="font-medium text-eco-700 hover:underline dark:text-eco-500">
             Sign in

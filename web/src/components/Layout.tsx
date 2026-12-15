@@ -112,9 +112,10 @@ export default function Layout() {
               <Link
                 to="/profile"
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"
-                aria-label={`Your profile (${user.name}, ${user.role})`}
+                title="Your profile"
               >
-                <UserRound className="h-4 w-4 text-slate-400" />
+                <UserRound className="h-4 w-4 text-slate-400" aria-hidden />
+                <span className="sr-only">Your profile:</span>
                 <span className="hidden xl:inline">{user.name}</span>
                 <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-xs capitalize text-slate-600 xl:inline dark:bg-slate-800 dark:text-slate-300">
                   {user.role}
@@ -139,7 +140,7 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500 dark:border-slate-800">
+      <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-600 dark:text-slate-400 dark:border-slate-800">
         WasteWise · smart waste management for cities ·{" "}
         <Link to="/status" className="underline">
           system status

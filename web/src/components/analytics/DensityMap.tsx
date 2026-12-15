@@ -59,7 +59,7 @@ export default function DensityMap({ cells, max }: { cells: Cell[]; max: number 
 export function DensityLegend({ max }: { max: number }) {
   const p = usePalette();
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-500">
+    <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
       <span>1</span>
       <span className="flex h-2.5 w-32 overflow-hidden rounded-sm" aria-hidden>
         {p.seq.map((c) => (

@@ -76,13 +76,13 @@ export function Result({
           <img src={assetUrl(scan.imageUrl)} alt="Scanned item" className="h-32 w-32 rounded-xl object-cover" />
         )}
         <div className="min-w-48 flex-1 space-y-2">
-          <p className="text-xs uppercase tracking-wide text-slate-500">
+          <p className="text-xs uppercase tracking-wide text-slate-600 dark:text-slate-400">
             {current.correctedCategory ? "You said" : "Looks like"}
           </p>
           <h2 className="text-3xl font-bold">{CATEGORY_LABEL[shownFinal]}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <GroupBadge category={shownFinal} />
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-slate-600 dark:text-slate-400">
               Model confidence {pct(scan.confidence)}
               {current.correctedCategory &&
                 current.correctedCategory !== scan.category &&
@@ -115,7 +115,7 @@ export function Result({
       )}
       {!current.needsConfirmation && !current.correctedCategory && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-slate-500">Wrong? Correct it</summary>
+          <summary className="cursor-pointer text-slate-600 dark:text-slate-400">Wrong? Correct it</summary>
           <div className="mt-2 flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c !== scan.category).map((c) => (
               <Button key={c} variant="ghost" disabled={feedback.isPending} onClick={() => feedback.mutate(c)}>
@@ -130,21 +130,23 @@ export function Result({
 
       <div>
         <h3 className="text-sm font-semibold">How the model split its guess</h3>
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="mb-2 text-xs text-slate-600 dark:text-slate-400">
           Shares between the six categories. Confidence ({pct(scan.confidence)}) is how sure the model is that the photo
           shows this kind of waste at all.
         </p>
         <ul className="space-y-1.5" aria-label="Score per category">
           {sorted.map((c) => (
             <li key={c} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-2 text-sm">
-              <span className={c === scan.category ? "font-semibold" : "text-slate-500"}>{CATEGORY_LABEL[c]}</span>
+              <span className={c === scan.category ? "font-semibold" : "text-slate-600 dark:text-slate-400"}>
+                {CATEGORY_LABEL[c]}
+              </span>
               <span className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <span
                   className={`block h-full rounded-full ${c === scan.category ? "bg-eco-600" : "bg-slate-400 dark:bg-slate-600"}`}
                   style={{ width: pct(scan.scores[c]) }}
                 />
               </span>
-              <span className="text-right tabular-nums text-slate-500">{pct(scan.scores[c])}</span>
+              <span className="text-right tabular-nums text-slate-600 dark:text-slate-400">{pct(scan.scores[c])}</span>
             </li>
           ))}
         </ul>
@@ -168,7 +170,7 @@ export function Result({
               <span className="font-medium">Examples: </span>
               {entry.examples.join(", ")}
             </p>
-            <p className="text-slate-500">
+            <p className="text-slate-600 dark:text-slate-400">
               <span className="font-medium">Not this bin: </span>
               {entry.avoid.join("; ")}
             </p>
@@ -187,7 +189,7 @@ export function Result({
             <p className="text-sm">
               {data.nearestHub.name} · {data.nearestHub.distanceKm} km
             </p>
-            <p className="text-xs text-slate-500">{data.nearestHub.address}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{data.nearestHub.address}</p>
           </div>
           <a href={data.nearestHub.directionsUrl} target="_blank" rel="noreferrer">
             <Button variant="secondary">

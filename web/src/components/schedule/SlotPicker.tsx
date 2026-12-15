@@ -35,7 +35,7 @@ export function SlotPicker({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600 dark:text-slate-400">
         {area} area · bookings close {cutoffHours} hours before each slot
       </p>
       <div className="flex items-center gap-1">
@@ -60,12 +60,16 @@ export function SlotPicker({
                 key={d.date}
                 role="option"
                 aria-selected={isSel}
-                aria-label={formatDay(d.date, { weekday: "long", day: "numeric", month: "long" })}
                 onClick={() => setDay(d.date)}
                 className={`rounded-xl border px-1 py-2 text-center text-xs ${isSel ? "border-eco-600 bg-eco-50 dark:bg-eco-900/30" : "border-slate-200 dark:border-slate-800"} ${ok ? "" : "opacity-50"}`}
               >
-                <span className="block font-semibold">{wd.replace(",", "")}</span>
-                <span className="block">{rest.join(" ")}</span>
+                <span aria-hidden className="block font-semibold">
+                  {wd.replace(",", "")}
+                </span>
+                <span aria-hidden className="block">
+                  {rest.join(" ")}
+                </span>
+                <span className="sr-only">{formatDay(d.date, { weekday: "long", day: "numeric", month: "long" })}</span>
               </button>
             );
           })}
@@ -103,9 +107,9 @@ export function SlotPicker({
               className={`rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "border-eco-600 bg-eco-50 ring-2 ring-eco-600/30 dark:bg-eco-900/30" : "border-slate-200 hover:border-eco-600 dark:border-slate-800"}`}
             >
               <span className="block font-semibold">{SLOT_LABEL[s.slot]}</span>
-              <span className="block text-xs text-slate-500">{SLOT_HOURS[s.slot]}</span>
+              <span className="block text-xs text-slate-600 dark:text-slate-400">{SLOT_HOURS[s.slot]}</span>
               <span
-                className={`mt-1 block text-xs ${s.remaining > 0 && s.remaining <= 5 && s.open ? "text-amber-700 dark:text-amber-400" : "text-slate-500"}`}
+                className={`mt-1 block text-xs ${s.remaining > 0 && s.remaining <= 5 && s.open ? "text-amber-700 dark:text-amber-400" : "text-slate-600 dark:text-slate-400"}`}
               >
                 {note}
               </span>

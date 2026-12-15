@@ -18,9 +18,9 @@ const tomorrow = () => {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
-      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-xs text-slate-600 dark:text-slate-400">{label}</p>
       <p className="text-xl font-bold tabular-nums">{value}</p>
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="text-xs text-slate-600 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }
@@ -52,11 +52,11 @@ function RouteCard({
               {ROUTE_STATUS_LABEL[route.status]}
             </span>
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             {route.stops.length} stops · {route.distanceKm} km · {Math.round(route.durationMin)} min · {route.loadKg}/
             {route.vehicle.capacityKg} kg · {route.savingsPct}% shorter than baseline
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             {route.fuelL} L diesel · {route.co2Kg} kg CO₂ · progress {route.progress.done}/{route.progress.total}
           </p>
         </div>
@@ -83,7 +83,7 @@ function RouteCard({
       {open && (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-slate-500">
+            <thead className="text-xs text-slate-600 dark:text-slate-400">
               <tr>
                 <th className="py-1 pr-3">#</th>
                 <th className="pr-3">ETA</th>
@@ -128,7 +128,7 @@ function UnroutedList({ items }: { items: Unrouted[] }) {
             {p.reason ? (
               <span className="text-amber-700 dark:text-amber-400"> · {p.reason}</span>
             ) : (
-              <span className="text-slate-500"> · not planned yet</span>
+              <span className="text-slate-600 dark:text-slate-400"> · not planned yet</span>
             )}
           </li>
         ))}
@@ -183,7 +183,7 @@ export default function AdminRoutes() {
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <RouteIcon className="h-6 w-6 text-eco-600" /> Route planning
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Plan a day's collection routes for an area. Re-planning replaces routes that haven't started.
         </p>
       </div>
@@ -219,7 +219,11 @@ export default function AdminRoutes() {
         <Button onClick={() => plan.mutate()} disabled={!area || plan.isPending || started}>
           {plan.isPending ? "Optimising… (about 5 s)" : routes.length ? "Re-plan routes" : "Plan routes"}
         </Button>
-        {started && <p className="text-sm text-slate-500">Collection has started; this day can't be re-planned.</p>}
+        {started && (
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Collection has started; this day can't be re-planned.
+          </p>
+        )}
       </Card>
 
       {plan.error && <Alert>{plan.error.message}</Alert>}
@@ -255,7 +259,7 @@ export default function AdminRoutes() {
               <Suspense fallback={<Spinner label="Loading map…" />}>
                 <RouteMap routes={routes} />
               </Suspense>
-              <p className="flex gap-2 text-xs text-slate-500">
+              <p className="flex gap-2 text-xs text-slate-600 dark:text-slate-400">
                 <Info className="h-4 w-4 shrink-0" />
                 Baseline: the same stops on the same truck, slot by slot in nearest-neighbour order. Distances are
                 straight-line × 1.3 road factor at 18 km/h with 4 min per stop (editable in settings); the map draws

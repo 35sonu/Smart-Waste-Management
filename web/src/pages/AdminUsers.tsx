@@ -53,7 +53,7 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Users</h1>
-        <p className="text-sm text-slate-500">{list.data ? `${list.data.total} accounts` : " "}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{list.data ? `${list.data.total} accounts` : " "}</p>
       </div>
       <Card className="p-4">
         <div className="flex flex-wrap gap-3">
@@ -98,7 +98,7 @@ export default function AdminUsers() {
       ) : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-600 dark:text-slate-400 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Area</th>
@@ -120,7 +120,7 @@ export default function AdminUsers() {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500">{u.email}</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-400">{u.email}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{u.area ?? "—"}</td>
                     <td className="px-4 py-3">

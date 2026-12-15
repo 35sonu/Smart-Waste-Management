@@ -49,7 +49,7 @@ export function History() {
             <HistoryIcon className="h-5 w-5" /> Your scans
           </h2>
           {list.data && (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               {list.data.total} scan{list.data.total === 1 ? "" : "s"} · {list.data.pointsInView} points earned
             </p>
           )}
@@ -127,11 +127,11 @@ export function History() {
                   <p className="font-semibold">
                     {CATEGORY_LABEL[s.finalCategory]}
                     {s.correctedCategory && s.correctedCategory !== s.category && (
-                      <span className="ml-1.5 text-xs font-normal text-slate-500">(corrected)</span>
+                      <span className="ml-1.5 text-xs font-normal text-slate-600 dark:text-slate-400">(corrected)</span>
                     )}
                   </p>
                   <GroupBadge category={s.finalCategory} />
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     {new Date(s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} ·{" "}
                     {pct(s.confidence)}
                     {s.pointsAwarded > 0 && ` · +${s.pointsAwarded} pts`}

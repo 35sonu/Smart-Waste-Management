@@ -204,7 +204,9 @@ export default function Schedule() {
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <CalendarPlus className="h-6 w-6 text-eco-600" /> Schedule a pickup
         </h1>
-        <p className="text-sm text-slate-500">Choose a slot for a one-off collection, or set up a recurring one.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Choose a slot for a one-off collection, or set up a recurring one.
+        </p>
       </div>
 
       {list.length === 0 || adding ? (
@@ -247,7 +249,7 @@ export default function Schedule() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => setMode(m)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-500"}`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-white shadow-sm dark:bg-slate-950" : "text-slate-600 dark:text-slate-400"}`}
               >
                 {m === "once" ? "One-off" : "Recurring"}
               </button>

@@ -64,7 +64,7 @@ export default function NotificationBell() {
                 const body = (
                   <>
                     <p className={`text-sm ${n.readAt ? "" : "font-semibold"}`}>{n.title}</p>
-                    <p className="text-xs text-slate-500">{n.body}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{n.body}</p>
                     <p className="text-[11px] text-slate-400">{formatDate(n.createdAt, true)}</p>
                   </>
                 );
@@ -81,7 +81,7 @@ export default function NotificationBell() {
                 );
               })
             ) : (
-              <li className="px-2 py-4 text-sm text-slate-500">Nothing yet.</li>
+              <li className="px-2 py-4 text-sm text-slate-600 dark:text-slate-400">Nothing yet.</li>
             )}
           </ul>
         </div>

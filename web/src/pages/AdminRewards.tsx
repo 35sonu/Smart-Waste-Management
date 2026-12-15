@@ -53,7 +53,7 @@ function Reports() {
       </div>
       {review.error && <Alert>{review.error.message}</Alert>}
       {q.isLoading && <Spinner />}
-      {q.data?.length === 0 && <p className="text-sm text-slate-500">No reports here.</p>}
+      {q.data?.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-400">No reports here.</p>}
       <ul className="space-y-3">
         {q.data?.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
@@ -62,13 +62,13 @@ function Reports() {
                 <img src={assetUrl(r.photoUrl)} alt="Reported dumping" className="h-24 w-24 rounded-lg object-cover" />
               </a>
             ) : (
-              <div className="grid h-24 w-24 place-items-center rounded-lg bg-slate-100 text-xs text-slate-500 dark:bg-slate-800">
+              <div className="grid h-24 w-24 place-items-center rounded-lg bg-slate-100 text-xs text-slate-600 dark:text-slate-400 dark:bg-slate-800">
                 No photo
               </div>
             )}
             <div className="min-w-0 flex-1 text-sm">
               <p>{r.description}</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 {r.reporter} · {formatDate(r.createdAt, true)} · {r.area ?? "?"} ·{" "}
                 <a
                   className="underline"
@@ -171,7 +171,7 @@ function Catalog() {
         {patch.error && <Alert>{patch.error.message}</Alert>}
         {items.isLoading && <Spinner />}
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-slate-500">
+          <thead className="text-left text-xs text-slate-600 dark:text-slate-400">
             <tr>
               <th className="py-1 font-medium">Reward</th>
               <th className="py-1 font-medium">Cost</th>
@@ -185,7 +185,7 @@ function Catalog() {
               <tr key={i.id}>
                 <td className="py-2">
                   {i.title}
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-slate-600 dark:text-slate-400">
                     {i.partner}
                     {i.expiresAt && ` · until ${formatDate(i.expiresAt)}`}
                     {i.isSeed && " · demo"}
@@ -336,9 +336,9 @@ function Challenges() {
           >
             <div>
               <p className="font-medium">
-                {c.title} <span className="font-normal text-slate-500">+{c.points}</span>
+                {c.title} <span className="font-normal text-slate-600 dark:text-slate-400">+{c.points}</span>
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {c.target} {METRIC_LABEL[c.metric]} · {formatDate(c.startsAt)} – {formatDate(c.endsAt)} ·{" "}
                 {c.participants} joined, {c.completed} completed{c.isSeed && " · demo"}
               </p>
@@ -419,7 +419,7 @@ function DriveAttendance({ drive }: { drive: AdminDrive }) {
     },
   });
   if (!q.data) return <Spinner />;
-  if (!q.data.length) return <p className="text-xs text-slate-500">Nobody signed up.</p>;
+  if (!q.data.length) return <p className="text-xs text-slate-600 dark:text-slate-400">Nobody signed up.</p>;
   return (
     <div className="mt-2 space-y-2">
       {save.data && (
@@ -484,7 +484,7 @@ function Drives() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">{d.title}</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {formatDate(d.startsAt, true)} · {d.area} · {d.participants} signed up
                 </p>
               </div>
@@ -495,7 +495,7 @@ function Drives() {
             {open === d.id && <DriveAttendance drive={d} />}
           </li>
         ))}
-        {q.data?.length === 0 && <p className="text-slate-500">No drives yet.</p>}
+        {q.data?.length === 0 && <p className="text-slate-600 dark:text-slate-400">No drives yet.</p>}
       </ul>
       <FormCard title="Plan a drive">
         <form
@@ -527,7 +527,9 @@ function Drives() {
           <div className="h-44 overflow-hidden rounded-xl">
             <MapPicker value={pin} onChange={setPin} />
           </div>
-          <p className="text-xs text-slate-500">{pin ? "Meeting point set" : "Tap the map for the meeting point"}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            {pin ? "Meeting point set" : "Tap the map for the meeting point"}
+          </p>
           <Button type="submit" disabled={!pin || create.isPending}>
             Create drive
           </Button>
@@ -581,7 +583,7 @@ function Projects() {
           >
             <span>
               {p.title}
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-slate-600 dark:text-slate-400">
                 {p.raisedPoints} / {p.goalPoints} points
               </span>
             </span>
@@ -656,7 +658,7 @@ function Coupons() {
     <div className="space-y-2">
       {set.error && <Alert>{set.error.message}</Alert>}
       <table className="w-full text-sm">
-        <thead className="text-left text-xs text-slate-500">
+        <thead className="text-left text-xs text-slate-600 dark:text-slate-400">
           <tr>
             <th className="py-1 font-medium">Coupon</th>
             <th className="py-1 font-medium">Reward</th>
@@ -670,7 +672,7 @@ function Coupons() {
             <tr key={r.id}>
               <td className="py-2 font-mono text-xs">{r.couponCode}</td>
               <td className="py-2">
-                {r.reward} <span className="text-xs text-slate-500">({r.costPoints})</span>
+                {r.reward} <span className="text-xs text-slate-600 dark:text-slate-400">({r.costPoints})</span>
               </td>
               <td className="py-2">{r.user}</td>
               <td className="py-2 capitalize">{r.status}</td>
@@ -696,7 +698,7 @@ function Coupons() {
           ))}
         </tbody>
       </table>
-      {q.data?.length === 0 && <p className="text-sm text-slate-500">No coupons issued yet.</p>}
+      {q.data?.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-400">No coupons issued yet.</p>}
     </div>
   );
 }
@@ -725,7 +727,7 @@ function RuleRow({ rule }: { rule: Rule }) {
     <tr>
       <td className="py-2">
         {TRIGGER_LABEL[rule.trigger] ?? rule.trigger}
-        <span className="block text-xs text-slate-500">{rule.description}</span>
+        <span className="block text-xs text-slate-600 dark:text-slate-400">{rule.description}</span>
         {save.error && <span className="block text-xs text-red-600">{save.error.message}</span>}
       </td>
       <td className="py-2">
@@ -775,11 +777,11 @@ function Rules() {
   const earning = q.data?.filter((r) => !["redemption", "donation", "admin_adjustment"].includes(r.trigger));
   return (
     <div className="space-y-2">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-600 dark:text-slate-400">
         Changes apply to the next action. Points already awarded stay as they are.
       </p>
       <table className="w-full text-sm">
-        <thead className="text-left text-xs text-slate-500">
+        <thead className="text-left text-xs text-slate-600 dark:text-slate-400">
           <tr>
             <th className="py-1 font-medium">Action</th>
             <th className="py-1 font-medium">Points</th>
@@ -814,7 +816,9 @@ export default function AdminRewards() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Rewards and community</h1>
-        <p className="text-sm text-slate-500">Review reports, manage rewards, challenges, drives and point rules.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Review reports, manage rewards, challenges, drives and point rules.
+        </p>
       </div>
       <div className="flex flex-wrap gap-1" role="tablist">
         {TABS.map((t) => (
@@ -823,7 +827,7 @@ export default function AdminRewards() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-eco-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+            className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-eco-700 text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`}
           >
             {t}
           </button>

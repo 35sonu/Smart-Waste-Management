@@ -38,12 +38,14 @@ export default function CertificatePage() {
       </div>
       <article className="rounded-2xl border-4 border-double border-eco-600 bg-white p-10 text-center text-slate-900 shadow-sm">
         <Leaf className="mx-auto h-10 w-10 text-eco-600" />
-        <p className="mt-2 text-sm uppercase tracking-[0.3em] text-slate-500">WasteWise certificate</p>
+        <p className="mt-2 text-sm uppercase tracking-[0.3em] text-slate-600 dark:text-slate-400">
+          WasteWise certificate
+        </p>
         <p className="mt-8 text-slate-600">This certifies that</p>
         <h1 className="mt-2 text-3xl font-bold">{c.name}</h1>
         <p className="mt-6 text-lg">{c.title}</p>
-        <p className="mt-8 text-sm text-slate-500">Issued {formatDate(c.issuedAt)}</p>
-        <p className="mt-6 font-mono text-xs text-slate-500">
+        <p className="mt-8 text-sm text-slate-600 dark:text-slate-400">Issued {formatDate(c.issuedAt)}</p>
+        <p className="mt-6 font-mono text-xs text-slate-600 dark:text-slate-400">
           Verification ID {c.verificationId} · verify at {window.location.origin}/certificates/{c.verificationId}
         </p>
       </article>

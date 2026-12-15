@@ -46,7 +46,7 @@ export default function Login() {
     <div className="mx-auto max-w-md">
       <Card>
         <h1 className="mb-1 text-2xl font-bold">Sign in</h1>
-        <p className="mb-6 text-sm text-slate-500">Welcome back to WasteWise.</p>
+        <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">Welcome back to WasteWise.</p>
         <form onSubmit={submit} className="space-y-4" noValidate>
           {login.error && <Alert>{login.error.message}</Alert>}
           <Field
@@ -69,7 +69,7 @@ export default function Login() {
             {login.isPending ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
           New here?{" "}
           <Link to="/register" className="font-medium text-eco-700 hover:underline dark:text-eco-500">
             Create an account
