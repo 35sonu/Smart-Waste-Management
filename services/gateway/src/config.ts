@@ -18,6 +18,8 @@ const schema = z.object({
     .string()
     .default("http://localhost:5173,http://localhost:8080")
     .transform((s) => s.split(",").map((o) => o.trim()).filter(Boolean)),
+  /** Public URL of the web app; hub QR codes link here (e.g. https://wastewise.example.com). */
+  PUBLIC_WEB_URL: z.string().url().default("http://localhost:8080"),
   CLASSIFIER_URL: z.string().url().default("http://localhost:8001"),
   ROUTE_OPTIMIZER_URL: z.string().url().default("http://localhost:8002"),
   DOWNSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),

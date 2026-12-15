@@ -15,6 +15,7 @@ import { addressesRouter } from "./routes/addresses.js";
 import { authRouter } from "./routes/auth.js";
 import { filesRouter } from "./routes/files.js";
 import { healthRouter } from "./routes/health.js";
+import { hubsRouter } from "./routes/hubs.js";
 import { pickupsRouter } from "./routes/pickups.js";
 import { routesRouter } from "./routes/routes.js";
 import { vehiclesRouter } from "./routes/vehicles.js";
@@ -69,6 +70,7 @@ export function createApp(input: AppDeps) {
   app.use("/api/pickups", pickupsRouter(deps));
   app.use("/api/routes", routesRouter(deps));
   app.use("/api/vehicles", vehiclesRouter(deps));
+  app.use("/api/hubs", hubsRouter(deps));
   app.use("/api/files", filesRouter(deps));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
