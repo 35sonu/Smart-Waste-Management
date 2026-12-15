@@ -114,7 +114,8 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
       return { name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, email: `resident${i + 1}@seed.wastewise.demo`, role: "household" as const, areaId: a.id };
     }),
   ];
-  const userRows: NewUser[] = people.map((u) => ({ ...u, passwordHash, referralCode: code(8), isSeed: true }));
+  // Accounts were opened before the seeded activity starts (35-180 days ago), so "new households" stays meaningful.
+  const userRows: NewUser[] = people.map((u) => ({ ...u, passwordHash, referralCode: code(8), isSeed: true, createdAt: addDays(today, -Math.floor(between(35, 180))) }));
   const users = await db.insert(t.users).values(userRows).returning();
   const households = users.filter((u) => u.role === "household");
   const demoHousehold = users.find((u) => u.email === "household@wastewise.demo")!;

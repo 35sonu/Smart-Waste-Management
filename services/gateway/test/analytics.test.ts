@@ -124,7 +124,7 @@ describe("heatmap, alerts, export", () => {
     const a = (await get(admin, "/api/analytics/alerts")).body.alerts as { id: string; severity: string; recommendation: string }[];
     const ids = a.map((x) => x.id);
     expect(ids).toEqual(
-      expect.arrayContaining([`slot:Central:${tomorrow}:morning`, `unplanned:Central:${tomorrow}`, "missed:Central", "reports:old", "stock:Kit"]),
+      expect.arrayContaining([`slot:Central:${tomorrow}:morning`, `unplanned:${tomorrow}`, "missed:Central", "reports:old", "stock:Kit"]),
     );
     expect(a.find((x) => x.id === "missed:Central")).toMatchObject({ severity: "high" }); // 33% > 2 x 10%
     expect(a[0].severity).toBe("high");

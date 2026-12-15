@@ -265,15 +265,17 @@ export async function alerts(db: Db, tz: string, now = new Date()): Promise<Aler
   const unplanned = await db.execute(sql`
     select a.name, count(*)::int as n from pickups p join areas a on a.id = p.area_id
     where p.date = ${tomorrow} and p.status = 'scheduled' group by a.name order by a.name`);
-  for (const x of unplanned.rows)
+  if (unplanned.rows.length) {
+    const total = unplanned.rows.reduce((a, x) => a + n(x.n), 0);
     out.push({
-      id: `unplanned:${x.name}:${tomorrow}`,
+      id: `unplanned:${tomorrow}`,
       severity: "info",
-      title: `${x.n} pickups tomorrow in ${x.name} aren't on a route yet`,
-      detail: `For ${tomorrow}.`,
+      title: `${total} pickup${total === 1 ? "" : "s"} tomorrow aren't on a route yet`,
+      detail: `${unplanned.rows.map((x) => `${x.name} ${x.n}`).join(", ")} (${tomorrow}).`,
       recommendation: "Plan routes for tomorrow so crews get their stop lists.",
       link: "/admin/routes",
     });
+  }
 
   const missed = await db.execute(sql`
     select a.name, count(*) filter (where p.status = 'missed')::int as missed, count(*) filter (where p.status in ('missed', 'completed'))::int as done
