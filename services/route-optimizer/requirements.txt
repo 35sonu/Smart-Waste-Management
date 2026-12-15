@@ -1,2 +1,4 @@
 fastapi==0.115.*
 uvicorn[standard]==0.32.*
+# Vehicle routing solver (CVRPTW). 9.15 ships Python 3.12-3.14 wheels.
+ortools==9.15.*
