@@ -25,7 +25,7 @@ async function ensureDatabase(url: string) {
   await client.end();
 }
 
-export async function setupTestApp(overrides: Record<string, string> = {}, services: Pick<AppDeps, "storage" | "classifier"> = {}) {
+export async function setupTestApp(overrides: Record<string, string> = {}, services: Pick<AppDeps, "storage" | "classifier" | "optimizer"> = {}) {
   await ensureDatabase(TEST_DATABASE_URL);
   const config = loadConfig({
     NODE_ENV: "test",

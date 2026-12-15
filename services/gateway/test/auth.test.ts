@@ -147,3 +147,11 @@ describe("profile and areas", () => {
     expect(res.body.user).toMatchObject({ name: "New Name", area: { name: "Central" } });
   });
 });
+
+describe("malformed requests", () => {
+  it("answers broken JSON with 400, not 500", async () => {
+    const res = await request(ctx.app).post("/api/auth/login").set("Content-Type", "application/json").send('{"email": "a\u0001');
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("bad_json");
+  });
+});

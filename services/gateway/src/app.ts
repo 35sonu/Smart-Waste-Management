@@ -16,9 +16,12 @@ import { authRouter } from "./routes/auth.js";
 import { filesRouter } from "./routes/files.js";
 import { healthRouter } from "./routes/health.js";
 import { pickupsRouter } from "./routes/pickups.js";
+import { routesRouter } from "./routes/routes.js";
+import { vehiclesRouter } from "./routes/vehicles.js";
 import { scansRouter } from "./routes/scans.js";
 import { usersRouter } from "./routes/users.js";
 import { HttpClassifier, type Classifier } from "./services/classifier.js";
+import { HttpRouteOptimizer, type RouteOptimizer } from "./services/optimizer.js";
 
 export interface AppDeps {
   config: Config;
@@ -27,6 +30,7 @@ export interface AppDeps {
   /** Injectable for tests; built from config otherwise. */
   storage?: Storage;
   classifier?: Classifier;
+  optimizer?: RouteOptimizer;
 }
 
 /** AppDeps with every service resolved. */
@@ -37,6 +41,7 @@ export function createApp(input: AppDeps) {
     ...input,
     storage: input.storage ?? createStorage(input.config),
     classifier: input.classifier ?? new HttpClassifier(input.config.CLASSIFIER_URL, input.config.DOWNSTREAM_TIMEOUT_MS),
+    optimizer: input.optimizer ?? new HttpRouteOptimizer(input.config.ROUTE_OPTIMIZER_URL, input.config.DOWNSTREAM_TIMEOUT_MS),
   };
   const { config, logger } = deps;
   const app = express();
@@ -62,6 +67,8 @@ export function createApp(input: AppDeps) {
   app.use("/api/scans", scansRouter(deps));
   app.use("/api/addresses", addressesRouter(deps));
   app.use("/api/pickups", pickupsRouter(deps));
+  app.use("/api/routes", routesRouter(deps));
+  app.use("/api/vehicles", vehiclesRouter(deps));
   app.use("/api/files", filesRouter(deps));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
@@ -73,6 +80,12 @@ export function createApp(input: AppDeps) {
     if (err instanceof multer.MulterError) {
       const tooBig = err.code === "LIMIT_FILE_SIZE";
       return res.status(tooBig ? 413 : 400).json({ error: tooBig ? "Photos must be 5 MB or smaller" : err.message, code: err.code });
+    }
+    // body-parser errors (malformed JSON, body too large) carry their own 4xx status.
+    const status = (err as { status?: number; type?: string }).status;
+    if (typeof status === "number" && status >= 400 && status < 500) {
+      const tooLarge = (err as { type?: string }).type === "entity.too.large";
+      return res.status(status).json({ error: tooLarge ? "Request is too large" : "Malformed request body", code: tooLarge ? "too_large" : "bad_json" });
     }
     req.log.error({ err }, "unhandled error");
     res.status(500).json({ error: "Something went wrong" });

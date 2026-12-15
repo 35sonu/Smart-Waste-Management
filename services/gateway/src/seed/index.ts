@@ -106,7 +106,8 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
     { name: "Demo Collector", email: "collector@wastewise.demo", role: "collector", areaId: areaByName.Central.id },
     { name: "Demo Household", email: "household@wastewise.demo", role: "household", areaId: areaByName.Central.id },
     ...areas.filter((a) => a.name !== "Central").map((a) => ({ name: `${a.name} Collector`, email: `collector.${a.name.toLowerCase()}@seed.wastewise.demo`, role: "collector" as const, areaId: a.id })),
-    ...Array.from({ length: 70 }, (_, i) => {
+    // ~100 households per area: enough daily pickups (about 20-25 per area) for route planning to matter.
+    ...Array.from({ length: 500 }, (_, i) => {
       const a = areas[i % areas.length];
       return { name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, email: `resident${i + 1}@seed.wastewise.demo`, role: "household" as const, areaId: a.id };
     }),
@@ -147,9 +148,12 @@ export async function seed(db: Db, opts: { password: string; today?: Date }) {
     // Recurring households get exactly the dates the scheduler would create; others book ad hoc about weekly.
     const dates = sched
       ? occurrences(sched, iso(addDays(today, -28)), iso(addDays(today, 14))).map((x) => new Date(`${x}T00:00:00Z`))
-      : Array.from({ length: 7 }, (_, k) => addDays(today, -28 + Math.floor(rand() * 7) + k * 7)).filter((x) => x <= addDays(today, 14));
+      : // Ad-hoc households book on about two random days a week.
+        Array.from({ length: 14 }, (_, k) => addDays(today, -28 + Math.floor(k / 2) * 7 + Math.floor(rand() * 7)))
+          .filter((x, k, all) => x <= addDays(today, 14) && all.findIndex((y) => iso(y) === iso(x)) === k)
+          .sort((x, y) => x.getTime() - y.getTime());
     for (const d of dates) {
-      if (sched || chance(0.6)) {
+      if (sched || chance(0.8)) {
         const past = iso(d) < iso(today);
         const cats = sched ? sched.categories : [...new Set([pick(CATEGORIES), pick(CATEGORIES)])];
         const est = Math.round(between(2, 12) * 10) / 10;
